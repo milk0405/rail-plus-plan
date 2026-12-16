@@ -128,8 +128,8 @@ footer a:hover{color:var(--ink);border-color:var(--ink)}
 
 /* ── 가로(4:3 태블릿 가로) ─────────────── */
 @media (min-width:820px) and (orientation:landscape){
-  .cards{grid-template-columns:1.42fr 1fr}
-  .card.soon{align-self:stretch}
+  .cards{grid-template-columns:1.42fr 1fr;align-items:start}
+  .card.soon{align-self:start}
 }
 @media (max-width:819px){ .route{margin-top:14px} }
 @media (prefers-reduced-motion:reduce){
