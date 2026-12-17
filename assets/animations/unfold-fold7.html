@@ -84,9 +84,9 @@ body{
 .face-cover::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,0) 14%, rgba(255,255,255,0) 88%, rgba(14,31,46,.20) 100%)}
 .face-cover .bezel{position:absolute;inset:var(--f) var(--f) var(--f) calc(var(--f) * 1.25);background:#05080C;
-  border-radius:0 calc(var(--r) - var(--f)) calc(var(--r) - var(--f)) calc(var(--r) * .42)}
+  border-radius:0 calc(var(--r) - var(--f)) calc(var(--r) - var(--f)) calc(var(--r) - var(--f))}
 .face-cover .glass{position:absolute;inset:var(--b) var(--b) var(--b) calc(var(--b) * 1.15);overflow:hidden;
-  border-radius:0 calc(var(--r) - var(--f) - var(--b)) calc(var(--r) - var(--f) - var(--b)) calc(var(--r) * .34)}
+  border-radius:0 calc(var(--r) - var(--f) - var(--b)) calc(var(--r) - var(--f) - var(--b)) calc(var(--r) - var(--f) - var(--b))}
 
 /* ---------- 내부 화면(반씩 잘라 이어 붙인 하나의 화면) ---------- */
 .screen{position:absolute;top:0;left:0;width:var(--dw);height:var(--dh);overflow:hidden;
