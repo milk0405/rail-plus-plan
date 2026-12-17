@@ -152,7 +152,8 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint)
 .mapstage.night .mapctl button{background:rgba(16,30,50,.82);color:#DCE9F7;border-color:rgba(255,255,255,.16)}
 .mapstage.night .mapctl button.on{background:#EAF3FF;color:#0E1F2E}
 .bubbles{position:absolute;inset:0;pointer-events:none;z-index:2}
-.bub{position:absolute;transform:translate(-50%,-100%);opacity:0;transition:opacity .4s ease;
+.bub{position:absolute;left:0;top:0;transform:translate(-50%,-100%);opacity:0;transition:opacity .4s ease;
+  will-change:transform;
   background:#fff;border:1px solid var(--line);border-radius:13px;padding:6px 10px;box-shadow:var(--shadow-sm);
   font-size:12px;font-weight:900;white-space:nowrap;color:var(--ink);letter-spacing:-.01em}
 .bub::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:#fff;
@@ -165,7 +166,7 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint)
 .tourmap .coast,.tourmap .island{fill:rgba(255,255,255,.48);stroke:#A7BACB;stroke-width:1;vector-effect:non-scaling-stroke;transition:fill .9s,stroke .9s}
 .mapstage.night .tourmap .coast,.mapstage.night .tourmap .island{fill:#16263D;stroke:#4C6C8E}
 .tourmap .rleg{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;
-  opacity:0;visibility:hidden;stroke-dasharray:none;stroke-dashoffset:0}
+  opacity:0;visibility:hidden;stroke-dasharray:none;stroke-dashoffset:0;transition:opacity .3s linear}
 .tourmap .ghost{fill:none;stroke:#7E93A8;stroke-width:2.4;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .7s}
 .mapstage.ov .tourmap .ghost{opacity:.5}
 .tourmap .glow{fill:rgba(14,155,233,.16);transition:.4s;r:var(--glowr,11px)}
@@ -188,7 +189,7 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint)
 .mapstage.night .tourmap .stn.visited .dot{fill:#25D3A0;stroke:#0B1A2C}
 .mapstage.night .tourmap .stn.cur .dot{fill:#FF6B7F}
 .mapstage.night .tourmap .stn.cur .lbl{fill:#FF8FA0}
-.tourmap .marker{opacity:0;transition:opacity .35s}
+.tourmap .marker{opacity:0;transition:opacity .35s;will-change:transform}
 .tourmap .marker.on{opacity:1}
 .tourmap .marker .halo{fill:rgba(242,65,90,.14)}
 .trwrap{filter:drop-shadow(0 2px 3px rgba(10,26,45,.3))}
@@ -228,6 +229,55 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint)
 footer{padding:56px 0 76px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.9}
 footer b{color:var(--ink2)}
 
+/* ===== 부드러운 추종(smooth damping) — transform·opacity 위주, 크기는 상대 단위 ===== */
+.trwrap{will-change:transform}
+/* 접힘·펼침·회전으로 레이아웃이 바뀌는 순간에는 transition을 잠깐 꺼서 요소가 튀지 않게 한다 */
+html.resizing *,html.resizing *::before,html.resizing *::after{transition:none!important}
+
+/* ===== 갤럭시 Z 폴드 시리즈(폴드7 · 폴드8 · 폴드8 울트라) 전용 안내 =====
+   S10 5G·아이패드에서는 JS가 SM-F9xx를 확인하지 못하므로 이 레이어는 절대 뜨지 않는다. */
+.foldguard{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:clamp(20px,6vw,40px);
+  background:radial-gradient(120% 92% at 50% 0%,#EAF6FF 0%,#FBFAF7 60%);
+  opacity:0;pointer-events:none;transition:opacity .26s ease}
+.foldguard[hidden]{display:none}
+html.foldguard-on,html.foldguard-on body{overflow:hidden}
+html.foldguard-on .foldguard{opacity:1;pointer-events:auto}
+.fg-in{text-align:center;max-width:420px}
+.fg-stage{position:relative;width:clamp(104px,30vw,146px);height:clamp(104px,30vw,146px);margin:0 auto 20px}
+.fg-device,.fg-phone,.fg-hinge{position:absolute;left:50%;top:50%;display:block}
+.fg-device{width:74%;height:96%;border-radius:16px;border:2px solid #7FB6DF;
+  background:linear-gradient(180deg,rgba(14,155,233,.16),rgba(15,185,129,.10));
+  box-shadow:0 12px 30px rgba(14,82,132,.14);transform:translate(-50%,-50%);
+  animation:fgUnfold 2.9s cubic-bezier(.42,0,.28,1) infinite}
+.fg-phone{width:44%;height:88%;border-radius:16px;border:2px solid #9FC7E6;
+  background:linear-gradient(180deg,rgba(14,155,233,.14),rgba(15,185,129,.08));
+  transform:translate(-50%,-50%);opacity:0}
+.fg-hinge{width:2px;height:72%;transform:translate(-50%,-50%);opacity:.5;
+  background:linear-gradient(180deg,transparent,#7FB6DF,transparent)}
+.foldguard[data-state^="rotate"] .fg-device{opacity:0;animation:none}
+.foldguard[data-state^="rotate"] .fg-phone{opacity:1;animation:fgRotate 3s cubic-bezier(.42,0,.28,1) infinite}
+.foldguard[data-state^="rotate"] .fg-hinge{opacity:0}
+@keyframes fgUnfold{
+  0%,12%{transform:translate(-50%,-50%) scaleX(.5)}
+  46%,72%{transform:translate(-50%,-50%) scaleX(1)}
+  96%,100%{transform:translate(-50%,-50%) scaleX(.5)}}
+@keyframes fgRotate{
+  0%,14%{transform:translate(-50%,-50%) rotate(0)}
+  46%,72%{transform:translate(-50%,-50%) rotate(90deg)}
+  96%,100%{transform:translate(-50%,-50%) rotate(0)}}
+.fg-title{display:block;font-size:clamp(20px,5.6vw,26px);font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+.fg-sub{margin-top:10px;font-size:clamp(13px,3.6vw,14.5px);color:var(--muted);font-weight:600;line-height:1.7}
+.fg-hint{margin-top:16px;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--sky)}
+.fg-list{margin:16px auto 0;max-width:352px;text-align:left;display:grid;gap:6px}
+.fg-list li{font-size:12.5px;font-weight:700;color:var(--ink2);padding-left:16px;position:relative}
+.fg-list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--mint)}
+.fg-list[hidden],.fg-skip[hidden]{display:none}
+.fg-skip{margin-top:18px;padding:10px 2px;border:0;background:none;font:inherit;font-size:12.5px;
+  font-weight:800;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fg-skip:active{opacity:.55}
+.foldguard[data-state="other"] .fg-stage{display:none}
+.foldguard[data-state="other"] .fg-title{font-size:clamp(17px,4.6vw,22px);line-height:1.35}
+
 @media (max-width:1080px){
   .g3,.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}
   section.pad[style*="background:var(--cream)"]{background:linear-gradient(180deg,var(--bg) 0,var(--cream) 96px,var(--cream) calc(100% - 96px),var(--bg) 100%)!important}
@@ -246,11 +296,79 @@ footer b{color:var(--ink2)}
   .jstory{padding:0 0 8vh}
   .scard{min-height:44vh}
 }
-@media (prefers-reduced-motion:reduce){.rv{transition:none;opacity:1;transform:none}}
+/* 갤럭시 S10 5G 등 바형 폰(약 360~430px) — 텍스트·카드·지도가 잘리지 않도록 상대 단위로 줄인다 */
+@media (max-width:480px){
+  .wrap{padding:0 18px}
+  h1{font-size:clamp(31px,8.6vw,44px)}
+  .hero-sub{font-size:15px;margin-top:16px}
+  .hero-stats{gap:8px;margin-top:24px}
+  .stat{flex:1 1 46%;min-width:0;padding:11px 13px;border-radius:14px}
+  .stat b{font-size:19px}
+  .kicker{font-size:11.5px;letter-spacing:.1em}
+  .quote{font-size:18px;padding-left:15px;margin-top:22px}
+  .jmap{height:42svh;padding:8px 0}
+  .mapstage{border-radius:18px}
+  .scard{min-height:38vh;gap:10px}
+  .scard h3{font-size:clamp(21px,6.2vw,27px)}
+  .scard p{font-size:14.5px}
+  .scard .meta span{font-size:11px;padding:5px 9px}
+  .mapstage .hud{left:8px;top:8px;right:8px;gap:6px}
+  .hudcard{padding:7px 10px;border-radius:12px;max-width:64%;min-width:0}
+  .hudcard .t{font-size:9.5px;letter-spacing:.06em}
+  .hudcard .v{font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}
+  .hudcard .s{font-size:10px}
+  .trainbadge{font-size:10.5px;padding:4px 8px;gap:5px}
+  .mapctl{right:8px;bottom:8px;gap:6px}
+  .mapctl button{font-size:11px;padding:7px 10px}
+  .bub{font-size:11px;padding:5px 8px}
+  .tbl{font-size:13px}
+  .tbl th{font-size:10.5px;padding:8px 6px;letter-spacing:.03em}
+  .tbl td{padding:10px 6px}
+  .tblwrap{padding:4px}
+  .leg{grid-template-columns:42px 1fr auto;gap:6px;font-size:11.5px}
+  .leg .g{font-size:10px}
+  .rec{padding:20px 18px}
+  .chip{font-size:11px;padding:4px 9px}
+  .ava{width:clamp(38px,10vw,44px);height:clamp(38px,10vw,44px)}
+  footer{font-size:12px}
+}
+/* 접힌 폴드 커버·아주 좁은 화면 */
+@media (max-width:370px){
+  .wrap{padding:0 14px}
+  .hudcard .s{display:none}
+  .mapctl button{padding:6px 9px;font-size:10.5px}
+}
+/* 펼친 폴드(4:3 · 10:9) 세로 — 넓어진 만큼 지도·카드를 조금 키운다 */
+@media (min-width:520px) and (max-width:900px) and (orientation:portrait){
+  .jmap{height:47svh}
+  .scard{min-height:40vh}
+}
+/* 태블릿(아이패드 1024~1080) — 지도가 화면을 너무 적게 차지하지 않도록 */
+@media (min-width:820px) and (max-width:1080px){
+  .jmap{height:56svh}
+}
+@media (prefers-reduced-motion:reduce){.rv{transition:none;opacity:1;transform:none}
+  html{scroll-behavior:auto}
+  .fg-device,.fg-phone{animation:none!important}
+  .foldguard{transition:none}}
 </style>
 <noscript><style>.tourmap .rleg{visibility:visible;opacity:1;stroke-dasharray:none}.tourmap .ghost{opacity:.5}.scard{opacity:1}</style></noscript>
 </head>
 <body>
+<div id="foldguard" class="foldguard" hidden role="dialog" aria-live="polite" aria-label="화면 방향 안내">
+  <div class="fg-in">
+    <div class="fg-stage" aria-hidden="true"><i class="fg-device"></i><i class="fg-phone"></i><i class="fg-hinge"></i></div>
+    <b class="fg-title">기기를 펼쳐주세요</b>
+    <p class="fg-sub"></p>
+    <ul class="fg-list" hidden>
+      <li>M2 아이패드 프로 12.9 · iPad 계열 (가로)</li>
+      <li>갤럭시 Z 폴드7 · 폴드8 · 폴드8 울트라 (펼친 상태 · 세로)</li>
+      <li>갤럭시 S10 5G (세로)</li>
+    </ul>
+    <button class="fg-skip" type="button" hidden>무시하고 그냥 열기</button>
+    <p class="fg-hint">기기를 돌리거나 펼치면 자동으로 사라집니다</p>
+  </div>
+</div>
 <svg class="sprite" aria-hidden="true" focusable="false"><defs><symbol id="tr-ktx" viewBox="0 0 48 18"><path d="M2,8.6 C2,5.0 4.6,3.0 8.2,3.0 H28.5 C36.5,3.0 42.5,6.2 46.0,13.2 L46.0,14.8 H8.2 C4.6,14.8 2,12.8 2,9.2 Z" fill="#DCE3EA" stroke="#2A3A4A" stroke-width=".8"/><path d="M28.5,3.0 C36.5,3.0 42.5,6.2 46.0,13.2 L46.0,14.8 H28.5 Z" fill="#1B4FA0" opacity=".92"/><rect x="5.5" y="5.8" width="21.5" height="2.5" rx="1.25" fill="#1B4FA0"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#8E9BA8" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-ktxs" viewBox="0 0 48 18"><path d="M2,8.4 C2,4.6 4.6,2.8 8.2,2.8 H27.5 C36.8,2.8 43.0,6.4 46.2,13.4 L46.2,14.8 H8.2 C4.6,14.8 2,12.9 2,9.2 Z" fill="#F7FAFD" stroke="#2A3A4A" stroke-width=".8"/><path d="M27.5,2.8 C36.8,2.8 43.0,6.4 46.2,13.4 L46.2,14.8 H27.5 Z" fill="#123A7A" opacity=".92"/><rect x="5.5" y="5.8" width="20.5" height="2.5" rx="1.25" fill="#123A7A"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#123A7A" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-ktxe" viewBox="0 0 48 18"><path d="M2,8.6 C2,5.0 4.6,3.0 8.2,3.0 H28.5 C36.5,3.0 42.5,6.2 46.0,13.2 L46.0,14.8 H8.2 C4.6,14.8 2,12.8 2,9.2 Z" fill="#F7FAFD" stroke="#2A3A4A" stroke-width=".8"/><path d="M28.5,3.0 C36.5,3.0 42.5,6.2 46.0,13.2 L46.0,14.8 H28.5 Z" fill="#14B8A6" opacity=".92"/><rect x="5.5" y="5.8" width="21.5" height="2.5" rx="1.25" fill="#14B8A6"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#111827" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-itxn" viewBox="0 0 48 18"><path d="M2,5.4 C2,4.0 3.2,3.0 4.8,3.0 H39.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H4.8 C3.2,14.8 2,13.8 2,12.4 Z" fill="#C8102E" stroke="#2A3A4A" stroke-width=".8"/><path d="M39.0,3.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H39.0 Z" fill="#2B2F36" opacity=".92"/><rect x="5.5" y="5.8" width="31.0" height="2.5" rx="1.25" fill="#2B2F36"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#E8E2DA" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-itxm" viewBox="0 0 48 18"><path d="M2,5.4 C2,4.0 3.2,3.0 4.8,3.0 H39.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H4.8 C3.2,14.8 2,13.8 2,12.4 Z" fill="#1F2A5A" stroke="#2A3A4A" stroke-width=".8"/><path d="M39.0,3.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H39.0 Z" fill="#B7E04B" opacity=".92"/><rect x="5.5" y="5.8" width="31.0" height="2.5" rx="1.25" fill="#B7E04B"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#3B4C8A" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-itxc" viewBox="0 0 48 18"><path d="M2,5.4 C2,4.0 3.2,3.0 4.8,3.0 H39.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H4.8 C3.2,14.8 2,13.8 2,12.4 Z" fill="#DCE3EA" stroke="#2A3A4A" stroke-width=".8"/><path d="M39.0,3.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H39.0 Z" fill="#7ED321" opacity=".92"/><rect x="5.5" y="5.8" width="31.0" height="2.5" rx="1.25" fill="#7ED321"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#9AA8B6" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-nuri" viewBox="0 0 48 18"><path d="M2,5.4 C2,4.0 3.2,3.0 4.8,3.0 H39.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H4.8 C3.2,14.8 2,13.8 2,12.4 Z" fill="#FFFFFF" stroke="#2A3A4A" stroke-width=".8"/><path d="M39.0,3.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H39.0 Z" fill="#1B4FA0" opacity=".92"/><rect x="5.5" y="5.8" width="31.0" height="2.5" rx="1.25" fill="#1B4FA0"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#D7263D" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-mug" viewBox="0 0 48 18"><path d="M2,5.4 C2,4.0 3.2,3.0 4.8,3.0 H39.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H4.8 C3.2,14.8 2,13.8 2,12.4 Z" fill="#DCE3EA" stroke="#2A3A4A" stroke-width=".8"/><path d="M39.0,3.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H39.0 Z" fill="#1B4FA0" opacity=".92"/><rect x="5.5" y="5.8" width="31.0" height="2.5" rx="1.25" fill="#1B4FA0"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#C8102E" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol></defs></svg>
 
 <nav id="nav"><div class="wrap">
@@ -1316,6 +1434,17 @@ const DECK={"forward":{"period":"2027.01.12 – 01.15","boardings":33,"full":{"x
 /* 4구간: 07:00~09:00 일출 · 09:00~16:00 낮 · 16:00~18:00 일몰 · 18:00~07:00 밤 */
 function todFor(t){const p=t.split(':'); const v=(+p[0])*60+(+p[1]); if(v<420||v>=1080)return 'night'; if(v<540)return 'sunrise'; if(v<960)return 'day'; return 'sunset'}
 
+/* ---------------------------------------------------------------------------
+   부드러운 추종(Smooth Damping)
+   스크롤은 '목표값'만 갱신하고, 화면은 rAF 루프에서 지수 감쇠(lerp)로 목표를 따라간다.
+   감쇠량을 프레임 간격(dt)으로 계산하므로 120Hz(아이패드 프로·폴드8)와
+   60Hz(S10 5G)에서 체감 속도가 같다. 이동은 transform·opacity 위주로 처리한다.
+   --------------------------------------------------------------------------- */
+const TAU_CAM=150;   /* ms — 카메라 좌표·줌이 목표에 다가가는 시간 상수 */
+const TAU_PATH=105;  /* ms — 경로 진행률·열차 마커 */
+const easeTo=(cur,tgt,tau,dt)=>tgt+(cur-tgt)*Math.exp(-dt/Math.max(1,tau));
+const near=(a,b,eps)=>Math.abs(a-b)<=eps;
+
 class ScrollyMap{
   constructor(stage){
     this.stage=stage;
@@ -1325,7 +1454,7 @@ class ScrollyMap{
     this.wrap=stage.closest('.jwrap');
     this.cards=$$('.scard',this.wrap);
     this.legs=$$('.rleg',this.svg);
-    this.legs.forEach(p=>{p._len=p.getTotalLength()});
+    this.legs.forEach(p=>{let L=1;try{L=p.getTotalLength()}catch(e){}p._len=Math.max(1,L);p._st=-2;p._da='';p._do='';});
     this.stns=$$('.stn',this.svg);
     this.marker=$('.marker',this.svg);
     this.trainUse=$('use',this.marker);
@@ -1333,140 +1462,150 @@ class ScrollyMap{
     this.bubHost=$('.bubbles',stage);
     this.hudFrom=$('.hud-from',stage); this.hudTime=$('.hud-time',stage);
     this.hudGrade=$('.hud-grade',stage); this.hudDot=$('.hud-dot',stage);
-    this.bubG=-1; this.lastP=-99; this.lastStn=-1; this.curLeg=-1;
+    this.bubG=-1; this.curLeg=-1; this.done=-1; this.markOn=false; this.markFlip=0;
+    this.hudA=''; this.hudB=''; this.hudC=''; this.hudD='';
+    this.mode='track'; this.pT=0; this.pNow=0;
     this.cam=Object.assign({},this.data.full); this.camT=Object.assign({},this.data.full);
-    this.manual=false; this.idx=-1; this.pNow=-2;
+    this.manual=false; this.idx=-1;
     this.aspect=.63; this.measure();
     const a=$('.btn-auto',stage), f=$('.btn-full',stage);
     a.addEventListener('click',()=>{this.manual=false;a.classList.add('on');f.classList.remove('on');this.update();});
     f.addEventListener('click',()=>{this.manual=true;f.classList.add('on');a.classList.remove('on');
-      this.camT=Object.assign({},this.data.full);this.pNow=-2;this.setProgress(0,true);this.setBubbles(0);this.idx=0;});
-    this.applyCam();
-    this.update();
+      this.camT=Object.assign({},this.data.full);this.setOverview(true);this.idx=0;});
+    this.applyCam(); this.paintPath(); this.syncDecor(); this.update();
   }
-  measure(){const r=this.stage.getBoundingClientRect(); if(r.width>0&&r.height>0) this.aspect=r.width/r.height;}
+  measure(){const r=this.stage.getBoundingClientRect(); if(r.width>8&&r.height>8) this.aspect=r.width/r.height;}
   visible(){const r=this.stage.getBoundingClientRect(); return r.bottom>-240&&r.top<innerHeight+240;}
   /* 화면 px / 지도 단위 — non-scaling-stroke에서는 dash 길이도 화면 px로 해석된다 */
   pxPerUnit(){const r=this.svg.getBoundingClientRect(); return r.width>0?r.width/Math.max(1,this.cam.w):1;}
   applyCam(){
     const h=this.cam.w/this.aspect;
     this.svg.setAttribute('viewBox',`${this.cam.x.toFixed(1)} ${this.cam.y.toFixed(1)} ${this.cam.w.toFixed(1)} ${h.toFixed(1)}`);
-    this.svg.dataset.zoom=this.cam.w>360?'far':(this.cam.w>200?'mid':'close');
+    const z=this.cam.w>360?'far':(this.cam.w>200?'mid':'close');
+    if(this.svg.dataset.zoom!==z) this.svg.dataset.zoom=z;
     this.svg.style.setProperty('--lblfs',(this.cam.w/49).toFixed(2)+'px');
     this.svg.style.setProperty('--dotr',(this.cam.w/100).toFixed(2)+'px');
     this.svg.style.setProperty('--glowr',(this.cam.w/49).toFixed(2)+'px');
-    this.paintPath();
-    this.placeMarker();
   }
-  setDash(el,arr,off){
-    if(el._da!==arr){el.style.strokeDasharray=arr;el._da=arr;}
-    if(el._do!==off){el.style.strokeDashoffset=off;el._do=off;}
-  }
-  /* 개요에서는 전체 고스트만, 추적 중에는 지나온 구간=실선 / 현재 구간=진행만큼 / 미래 구간=완전 숨김 */
+  /* 개요에서는 전체 고스트만, 추적 중에는 지나온 구간=실선 / 현재 구간=진행만큼 / 미래 구간=완전 숨김.
+     매 프레임 39개 구간을 모두 다시 칠하지 않고 '상태가 바뀐 구간'만 갱신한다(모바일 프레임 확보). */
   paintPath(){
-    const N=this.legs.length, p=this.pNow;
-    if(p===-2){
-      this.legs.forEach(el=>{
-        el.style.opacity='0'; el.style.visibility='hidden';
-        el.style.strokeDasharray='none'; el.style.strokeDashoffset='0';
-      });
-      return;
-    }
-    const i=clamp(Math.floor(p),0,N-1), f=clamp(p-i,0,1), k=this.pxPerUnit();
-    this.legs.forEach((el,idx)=>{
-      if(p>=N||idx<i){
-        el.style.opacity='1'; el.style.visibility='visible';
-        el.style.strokeDasharray='none'; el.style.strokeDashoffset='0';
-      }else if(idx===i){
-        const L=Math.max(1,el._len*k);
-        el.style.opacity='1'; el.style.visibility='visible';
-        el.style.strokeDasharray=L.toFixed(1)+'px '+L.toFixed(1)+'px';
-        el.style.strokeDashoffset=(L*(1-f)).toFixed(1)+'px';
-      }else{
-        el.style.opacity='0'; el.style.visibility='hidden';
-        el.style.strokeDasharray='none'; el.style.strokeDashoffset='0';
+    const N=this.legs.length, ov=this.mode==='ov', p=this.pNow, k=this.pxPerUnit();
+    const i=clamp(Math.floor(p),0,N-1), f=clamp(p-i,0,1);
+    for(let idx=0;idx<N;idx++){
+      const el=this.legs[idx];
+      const st=ov?0:(p>=N||idx<i?1:(idx===i?2:0));
+      if(el._st!==st){
+        el._st=st;
+        if(st===0){ el.style.opacity='0'; el.style.visibility='hidden'; el.style.strokeDasharray='none'; el.style.strokeDashoffset='0'; el._da='none'; el._do='0'; }
+        else { el.style.opacity='1'; el.style.visibility='visible'; }
       }
-    });
+      if(st===1&&el._da!=='none'){ el.style.strokeDasharray='none'; el.style.strokeDashoffset='0'; el._da='none'; el._do='0'; }
+      if(st===2){
+        const L=Math.max(1,el._len*k);
+        const arr=L.toFixed(1)+'px '+L.toFixed(1)+'px';
+        if(el._da!==arr){ el.style.strokeDasharray=arr; el._da=arr; }
+        const off=(L*(1-f)).toFixed(1)+'px';
+        if(el._do!==off){ el.style.strokeDashoffset=off; el._do=off; }
+      }
+    }
   }
   setTod(cls){ if(!this.stage.classList.contains(cls)){this.stage.classList.remove('night','sunrise','day','sunset');this.stage.classList.add(cls);} }
-  setProgress(p,ov){
-    const N=this.legs.length;
-    if(ov){
+  setHud(a,b,c,color){
+    if(this.hudA!==a){this.hudFrom.textContent=a;this.hudA=a;}
+    if(this.hudB!==b){this.hudTime.textContent=b;this.hudB=b;}
+    if(this.hudC!==c){this.hudGrade.textContent=c;this.hudC=c;}
+    if(this.hudD!==color){this.hudDot.style.background=color;this.hudD=color;}
+  }
+  setOverview(on){
+    if(on){
+      if(this.mode==='ov'){ this.pT=0; this.pNow=0; return; }
+      this.mode='ov'; this.pT=0; this.pNow=0;
+      this.camT=Object.assign({},this.data.full);
       this.stage.classList.add('ov');
-      this.pNow=-2; this.lastP=-2; this.curLeg=-1;
-      this.paintPath();
-      this.marker.classList.remove('on');
-      if(this.lastStn!==-1){
-        this.stns.forEach(g=>{g.classList.remove('visited');g.classList.add('upcoming');g.classList.remove('cur')});
-        this.lastStn=-1;
+      this.curLeg=-1; this.done=-1;
+      this.paintPath(); this.syncDecor();
+    } else {
+      if(this.mode!=='ov') return;
+      this.mode='track'; this.pNow=0; this.curLeg=-1; this.done=-1;
+      this.stage.classList.remove('ov');
+    }
+  }
+  /* HUD·역 표시·배경 시간대 — 값이 실제로 바뀔 때만 DOM을 만진다 */
+  syncDecor(){
+    const N=this.legs.length;
+    if(this.mode==='ov'){
+      if(this.curLeg!==-2){
+        this.curLeg=-2; this.done=-1;
+        this.stns.forEach(g=>{g.classList.remove('visited','cur');g.classList.add('upcoming')});
+        this.marker.classList.remove('on'); this.markOn=false;
+        this.setTod('day');
+        this.setHud('전국 30개 역 한눈에', this.data.period, this.data.boardings+'회 탑승', '#1B4FA0');
       }
-      this.setTod('day');
-      this.hudFrom.textContent='전국 30개 역 한눈에';
-      this.hudTime.textContent=this.data.period;
-      this.hudGrade.textContent=this.data.boardings+'회 탑승';
-      this.hudDot.style.background='#1B4FA0';
       return;
     }
-    this.stage.classList.remove('ov');
-    this.pNow=p; this.paintPath();
-    const i=clamp(Math.floor(p),0,N-1);
-    const m=this.data.legs[i];
+    const p=clamp(this.pNow,0,N-1);
+    const i=clamp(Math.floor(p),0,N-1), m=this.data.legs[i];
     if(i!==this.curLeg){
       this.curLeg=i;
       this.stns.forEach(g=>g.classList.remove('cur'));
-      const g=this.svg.querySelector(`.stn[data-name="${m.t}"]`); if(g)g.classList.add('cur');
+      const g=this.svg.querySelector(`.stn[data-name="${m.t}"]`); if(g) g.classList.add('cur');
       this.trainUse.setAttribute('href','#tr-'+m.key);
-      this.hudGrade.textContent=m.g+' '+m.no;
-      this.hudDot.style.background=m.color;
-      this.hudFrom.textContent=m.f+' → '+m.t;
+      this.setHud(m.f+' → '+m.t, m.dep+' – '+m.arr, m.g+' '+m.no, m.color);
       this.setTod(todFor(m.dep));
+    } else if(this.hudB!==m.dep+' – '+m.arr){
+      this.hudTime.textContent=m.dep+' – '+m.arr; this.hudB=m.dep+' – '+m.arr;
     }
-    this.hudTime.textContent=m.dep+' – '+m.arr;
     const done=Math.ceil(p);
-    if(done!==this.lastStn){
-      this.lastStn=done;
+    if(done!==this.done){
+      this.done=done;
       this.stns.forEach(g=>{
         const vis=(+g.dataset.visit)<=done;
         g.classList.toggle('visited',vis);
         g.classList.toggle('upcoming',!vis);
       });
     }
-    this.placeMarker();
   }
   placeMarker(){
     const N=this.legs.length, p=this.pNow;
-    if(p>0.002&&p<N){
+    if(this.mode==='track'&&p>0.002&&p<N){
       const i=clamp(Math.floor(p),0,N-1), f=clamp(p-i,0,1);
-      const len=this.legs[i]._len, d=clamp(f,0,1)*len;
-      const a=this.legs[i].getPointAtLength(d), b=this.legs[i].getPointAtLength(Math.min(len,d+6));
+      const leg=this.legs[i], len=leg._len, d=clamp(f,0,1)*len;
+      const a=leg.getPointAtLength(d), b=leg.getPointAtLength(Math.min(len,d+6));
       const ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
       const s=this.cam.w/400;
       /* 왼쪽으로 향하면 위아래를 뒤집어 바퀴가 아래에 오게 하고, 앞머리는 진행 방향을 유지 */
       const flip=Math.cos(ang*Math.PI/180)<0?-1:1;
       this.marker.setAttribute('transform',`translate(${a.x.toFixed(2)},${a.y.toFixed(2)}) rotate(${ang.toFixed(1)}) scale(${s.toFixed(3)})`);
-      this.trwrap.setAttribute('transform',`scale(1,${flip})`);
-      this.marker.classList.add('on');
-    } else this.marker.classList.remove('on');
+      if(this.markFlip!==flip){ this.trwrap.setAttribute('transform',`scale(1,${flip})`); this.markFlip=flip; }
+      if(!this.markOn){ this.marker.classList.add('on'); this.markOn=true; }
+    } else if(this.markOn){ this.marker.classList.remove('on'); this.markOn=false; }
   }
   setBubbles(gi){
     if(this.bubG===gi) return; this.bubG=gi;
     const list=this.data.bubbles[gi]||[];
     this.bubHost.innerHTML=list.map(b=>`<div class="bub" data-st="${b.s}" data-dx="${b.dx||0}" data-dy="${b.dy||-16}">${b.t}</div>`).join('');
+    this.placeBubbles();
   }
+  /* 말풍선은 left/top이 아니라 transform(translate3d)으로 옮겨 레이아웃 재계산을 피한다 */
   placeBubbles(){
-    if(!this.bubHost.children.length) return;
-    const r=this.stage.getBoundingClientRect(), ctm=this.svg.getScreenCTM(); if(!ctm) return;
+    const kids=this.bubHost.children; if(!kids.length) return;
+    const r=this.stage.getBoundingClientRect(), ctm=this.svg.getScreenCTM(); if(!ctm||r.width<8) return;
     const pt=this.svg.createSVGPoint();
-    $$('.bub',this.bubHost).forEach(el=>{
-      const g=this.svg.querySelector(`.stn[data-name="${el.dataset.st}"]`); if(!g) return;
+    for(let n=0;n<kids.length;n++){
+      const el=kids[n];
+      const g=this.svg.querySelector(`.stn[data-name="${el.dataset.st}"]`); if(!g) continue;
       const dot=g.querySelector('.dot');
       pt.x=+dot.getAttribute('cx'); pt.y=+dot.getAttribute('cy');
-      const s=pt.matrixTransform(ctm);
-      el.style.left=(s.x-r.left+(+el.dataset.dx))+'px';
-      el.style.top=(s.y-r.top+(+el.dataset.dy))+'px';
-      el.classList.add('on');
-    });
+      const sc=pt.matrixTransform(ctm);
+      let x=sc.x-r.left+(+el.dataset.dx), y=sc.y-r.top+(+el.dataset.dy);
+      x=clamp(x,r.width*.17,r.width*.83);
+      const tf=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%)`;
+      if(el._tf!==tf){ el.style.transform=tf; el._tf=tf; }
+      if(!el.classList.contains('on')) el.classList.add('on');
+    }
   }
+  /* 스크롤이 만든 값을 '목표'로만 저장한다 — 실제 화면은 tick()이 감쇠로 따라간다 */
   update(){
     const focus=innerHeight*0.56;
     let idx=0, frac=0, found=false;
@@ -1476,21 +1615,35 @@ class ScrollyMap{
       const r0=this.cards[0].getBoundingClientRect();
       if(r0.top>focus){idx=0;frac=0}else{idx=this.cards.length-1;frac=1}
     }
-    this.cards.forEach((c,i)=>c.classList.toggle('on',i===idx));
+    if(this.idx!==idx){ this.idx=idx; this.cards.forEach((c,i)=>c.classList.toggle('on',i===idx)); }
     const g=this.data.groups[idx]; if(!g) return;
-    this.idx=idx;
-    if(g.ov) this.setProgress(0,true); else this.setProgress(g.s+frac*g.n,false);
+    if(g.ov) this.setOverview(true);
+    else { this.setOverview(false); this.pT=g.s+frac*g.n; }
     this.setBubbles(idx);
     if(!this.manual&&g.cam) this.camT=g.cam;
-    if(this.visible()) requestAnimationFrame(()=>this.placeBubbles());
   }
-  tick(){
+  tick(dt){
     if(!this.visible()) return;
-    const dx=this.camT.x-this.cam.x, dy=this.camT.y-this.cam.y, dw=this.camT.w-this.cam.w;
-    if(Math.abs(dx)>.3||Math.abs(dy)>.3||Math.abs(dw)>.3){
-      this.cam.x+=dx*.14;this.cam.y+=dy*.14;this.cam.w+=dw*.14;
-      this.applyCam();this.placeBubbles();
+    let camMoved=false;
+    if(!near(this.cam.x,this.camT.x,0.05)||!near(this.cam.y,this.camT.y,0.05)||!near(this.cam.w,this.camT.w,0.05)){
+      this.cam.x=easeTo(this.cam.x,this.camT.x,TAU_CAM,dt);
+      this.cam.y=easeTo(this.cam.y,this.camT.y,TAU_CAM,dt);
+      this.cam.w=easeTo(this.cam.w,this.camT.w,TAU_CAM,dt);
+      if(near(this.cam.x,this.camT.x,0.08)&&near(this.cam.y,this.camT.y,0.08)&&near(this.cam.w,this.camT.w,0.08)){
+        this.cam.x=this.camT.x; this.cam.y=this.camT.y; this.cam.w=this.camT.w;
+      }
+      this.applyCam(); camMoved=true;
     }
+    let pathMoved=false;
+    if(this.mode==='track'&&!near(this.pNow,this.pT,0.0005)){
+      this.pNow=easeTo(this.pNow,this.pT,TAU_PATH,dt);
+      if(near(this.pNow,this.pT,0.0012)) this.pNow=this.pT;
+      pathMoved=true;
+    }
+    if(!camMoved&&!pathMoved) return;
+    this.paintPath();
+    if(pathMoved){ this.syncDecor(); this.placeMarker(); }
+    this.placeBubbles();
   }
 }
 
@@ -1504,11 +1657,132 @@ function onScroll(){
   requestAnimationFrame(()=>{ticking=false;MAPS.forEach(m=>{if(m.visible())m.update()})});
 }
 addEventListener('scroll',onScroll,{passive:true});
-addEventListener('resize',()=>{MAPS.forEach(m=>{m.measure();m.applyCam();m.update()})});
 
-function loop(){ MAPS.forEach(m=>m.tick()); requestAnimationFrame(loop); }
-requestAnimationFrame(loop);
-window.addEventListener('load',()=>{MAPS.forEach(m=>{m.measure();m.applyCam();m.update()})});
+/* 한 프레임 루프 — 지도가 화면에 있을 때만, dt 기반 감쇠로 목표를 부드럽게 따라간다 */
+let lastFrame=0;
+function frame(t){
+  const dt=lastFrame?Math.min(48,Math.max(8,t-lastFrame)):16.7; lastFrame=t;
+  if(!document.hidden&&!FoldGuard.blocking()) MAPS.forEach(m=>m.tick(dt));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* 화면 크기·비율 변경(폴드 접힘/펼침·회전·창 크기) — 다시 계산한 직후 transition을 잠깐 억제한다.
+   모바일 주소창이 접히며 생기는 높이 변화(100px 내외)는 레이아웃 변경이 아니므로 건너뛴다. */
+let rzTimer=0, lastW=innerWidth, lastH=innerHeight;
+function relayout(){
+  document.documentElement.classList.add('resizing');
+  clearTimeout(rzTimer);
+  rzTimer=setTimeout(()=>document.documentElement.classList.remove('resizing'),200);
+  FoldGuard.apply();
+  MAPS.forEach(m=>{
+    m.measure();
+    m.cam.x=m.camT.x; m.cam.y=m.camT.y; m.cam.w=m.camT.w;
+    m.applyCam(); m.paintPath(); m.syncDecor(); m.placeMarker(); m.placeBubbles(); m.update();
+  });
+  navUpdate();
+}
+function onResizeEvent(){
+  const w=innerWidth, h=innerHeight;
+  const turned=(w>h)!==(lastW>lastH);
+  const changed=Math.abs(w-lastW)>40||Math.abs(h-lastH)>140;
+  if(!turned&&!changed) return;
+  lastW=w; lastH=h;
+  relayout();
+}
+addEventListener('resize',onResizeEvent,{passive:true});
+addEventListener('orientationchange',()=>setTimeout(onResizeEvent,160));
+
+/* ---------------------------------------------------------------------------
+   화면 안내 오버레이
+   ① 최적화 대상 기기
+      - 아이패드(iPadOS): 가로가 정상 → 세로로 돌리면 "가로로 돌려주세요"
+      - 갤럭시 Z 폴드 시리즈(SM-F9xx): 접힘(shortSide<500px)이면 "기기를 펼쳐주세요"(최우선),
+        펼친 상태에서 가로면 "세로로 돌려주세요"
+      - 갤럭시 S10 5G(SM-G977): 가로면 "세로로 돌려주세요"
+   ② 그 외 기기(데스크톱 PC·다른 스마트폰·태블릿) → "최적화가 적용되지 않은 기기" 안내와
+      "무시하고 그냥 열기" 버튼(sessionStorage에 기억)을 보여 준다.
+   검증용: ?ui=fold | ui=ipad | ui=s10 | ui=other | ui=off
+   --------------------------------------------------------------------------- */
+const FoldGuard=(()=>{
+  const RE_FOLD=/SM-F9\d{2}/i;          /* 폴드7 SM-F966 · 폴드8 울트라 SM-F976 등 */
+  const RE_S10=/SM-G977/i;              /* 갤럭시 S10 5G */
+  const KEY='railplus.ui.unsupportedDismissed';
+  const el=$('#foldguard');
+  const q=(()=>{try{return new URLSearchParams(location.search)}catch(e){return null}})();
+  const ua=navigator.userAgent||'';
+  const ipadOS=/iPad/.test(ua)||(/Macintosh|Mac OS X/.test(ua)&&(navigator.maxTouchPoints||0)>1);
+  const state={mode:'none'};
+  const title=el?$('.fg-title',el):null, sub=el?$('.fg-sub',el):null, hint=el?$('.fg-hint',el):null;
+  const list=el?$('.fg-list',el):null, skip=el?$('.fg-skip',el):null;
+  let dismissed=false;
+  try{ dismissed=sessionStorage.getItem(KEY)==='1'; }catch(e){}
+  function kind(){
+    const v=q&&q.get('ui');
+    if(v==='off') return 'off';
+    if(v==='fold'||v==='ipad'||v==='s10'||v==='phone') return v==='phone'?'s10':v;
+    if(v==='other') return 'other';
+    if(RE_FOLD.test(ua)) return 'fold';
+    if(ipadOS) return 'ipad';
+    if(RE_S10.test(ua)) return 's10';
+    return 'other';
+  }
+  function pick(){
+    if(!el) return 'none';
+    const k=kind();
+    if(k==='off') return 'ok';
+    const w=Math.round(innerWidth), h=Math.round(innerHeight), s=Math.min(w,h);
+    if(k==='fold'){
+      if(s<500) return 'fold';         /* 접힘: 가로·세로 무관, 최우선 */
+      return w>h?'rotate-port':'ok';   /* 펼침: 세로가 정상 */
+    }
+    if(k==='ipad') return h>w?'rotate-land':'ok';   /* 아이패드: 가로가 정상 */
+    if(k==='s10') return w>h?'rotate-port':'ok';    /* S10 5G: 세로가 정상 */
+    return dismissed?'ok':'other';                  /* 미지원 기기 */
+  }
+  function apply(){
+    const next=pick();
+    if(next===state.mode) return state.mode;
+    state.mode=next;
+    const on=(next==='fold'||next==='rotate-port'||next==='rotate-land'||next==='other');
+    el.hidden=!on;
+    el.dataset.state=next;
+    document.documentElement.classList.toggle('foldguard-on',on);
+    if(list) list.hidden=(next!=='other');
+    if(skip) skip.hidden=(next!=='other');
+    if(next==='fold'){
+      if(title) title.textContent='기기를 펼쳐주세요';
+      if(sub) sub.textContent='발표 화면은 펼친 내부 화면(4:3 · 10:9)에 맞춰 설계했어요. 접힌 커버 화면에서는 지도와 카드가 좁아 보여요.';
+      if(hint) hint.textContent='갤럭시 Z 폴드 전용 안내 · 펼치면 자동으로 사라집니다';
+    } else if(next==='rotate-port'){
+      if(title) title.textContent='세로로 돌려주세요';
+      if(sub) sub.textContent='가로에서는 지도와 카드가 잘려 보여요. 세로로 세우면 발표 흐름이 가장 매끄러워요.';
+      if(hint) hint.textContent='기기를 세로로 돌리면 자동으로 사라집니다';
+    } else if(next==='rotate-land'){
+      if(title) title.textContent='가로로 돌려주세요';
+      if(sub) sub.textContent='이 발표 자료는 4:3 가로 화면에 맞춰 설계했어요. 가로로 눕히면 한 화면이 꽉 차게 보입니다.';
+      if(hint) hint.textContent='기기를 가로로 눕히면 자동으로 사라집니다';
+    } else if(next==='other'){
+      if(title) title.textContent='현재 기기는 화면 최적화가 적용되지 않은 기기입니다';
+      if(sub) sub.textContent='아래 기기에서는 화면 비율·방향까지 맞춰 보여 드려요. 지금도 바로 열어 볼 수는 있어요.';
+      if(hint) hint.textContent='';
+    }
+    return state.mode;
+  }
+  if(skip) skip.addEventListener('click',()=>{
+    dismissed=true;
+    try{ sessionStorage.setItem(KEY,'1'); }catch(e){}
+    state.mode='none';
+    el.hidden=true;
+    document.documentElement.classList.remove('foldguard-on');
+    apply();
+    setTimeout(()=>relayout(),30);
+  });
+  return { apply, blocking:()=>state.mode==='fold'||state.mode==='rotate-port'||state.mode==='rotate-land'||state.mode==='other', mode:()=>state.mode };
+})();
+
+FoldGuard.apply();
+window.addEventListener('load',()=>{ relayout(); });
 navUpdate();
 </script>
 </body>
