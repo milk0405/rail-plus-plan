@@ -121,7 +121,8 @@ h1 .dev{color:var(--sky)}
     fold8u: '폴드8 울트라 (fold8u)',
     s10: '갤럭시 S10 5G (s10)',
     ipad: '아이패드 프로 (ipad)',
-    other: '그 외 기기 (other)',
+    pc: 'PC (PC)',
+    other: '그 외 기기 (Other)',
   };
 
   const ua = navigator.userAgent || '';
@@ -142,13 +143,15 @@ h1 .dev{color:var(--sky)}
   function detectKind() {
     const q = new URLSearchParams(location.search);
     const v = q.get('ui');
-    if (v === 'fold7' || v === 'fold8' || v === 'fold8u' || v === 's10' || v === 'ipad' || v === 'other') return v;
+    if (v === 'fold7' || v === 'fold8' || v === 'fold8u' || v === 's10' || v === 'ipad' || v === 'pc' || v === 'other') return v;
     const id = uaModel ? (ua + ' ' + uaModel) : ua;
     if (RE_FOLD7.test(id)) return 'fold7';
     if (RE_FOLD8U.test(id)) return 'fold8u';
     if (ipadOS) return 'ipad';
     if (RE_S10.test(id)) return 's10';
     if (RE_FOLD.test(id)) return screenRatio() >= 1.24 ? 'fold8' : 'fold7';
+    const isMobile = /Android|iPhone|iPod|Mobile|Tablet/i.test(ua) || (navigator.maxTouchPoints || 0) > 1;
+    if (!isMobile && /Windows|Macintosh|Mac OS X|Linux|CrOS/i.test(ua)) return 'pc';
     return 'other';
   }
   function detectBrowser() {
@@ -192,7 +195,7 @@ h1 .dev{color:var(--sky)}
     headline.innerHTML = '이 기기는 <span class="dev">' + (LABEL[k] || k) + '</span> 입니다.';
 
     const dot = document.getElementById('dot');
-    dot.className = 'dot' + (k === 'other' ? ' warn' : '');
+    dot.className = 'dot' + (k === 'other' || k === 'pc' ? ' warn' : '');
 
     document.getElementById('summary').textContent = chDone
       ? '현재 화면 크기(' + w + '×' + h + ', ' + orient + ') 기준으로 middlecheck.html 판별 규칙을 그대로 적용한 결과예요.'
