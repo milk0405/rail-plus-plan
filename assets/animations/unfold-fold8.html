@@ -237,6 +237,11 @@ body{
 .s-tag{font-size:3.05cqh;padding:1.35cqh 2.9cqh}
 .s-head{top:6cqh}
 .s-lab{font-size:19px}
+
+/* 넓은 화면(데스크톱·펼친 태블릿)에서는 기기를 조금 더 크게 */
+@media (min-aspect-ratio:1/1){
+  :root{--h:min(64svh, calc(46vw * var(--ar)))}
+}
 </style>
 </head>
 <body>

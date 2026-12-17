@@ -227,6 +227,11 @@ body{
   .cast{opacity:.9}
   .s-flash,.s-sheen{opacity:0}
 }
+
+/* 넓은 화면(데스크톱·펼친 태블릿)에서는 기기를 조금 더 크게 */
+@media (min-aspect-ratio:1/1){
+  :root{--h:min(70svh, calc(46vw * var(--ar)))}
+}
 </style>
 </head>
 <body>
