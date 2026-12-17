@@ -2,7 +2,7 @@
 
 전국 30개역 도장깨기 계획 발표자료(웹 보고서) (2027.01.12 ~ 01.15 예정)
 
-**라이브:** https://relishformilk0405.github.io/rail-plus-plan/
+**라이브:** https://milk0405.github.io/rail-plus-plan/
 
 ## 구조
 
