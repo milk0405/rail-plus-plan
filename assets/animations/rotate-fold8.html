@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBFAF7">
+<title>갤럭시 Z 폴드8 · 세로로 돌려주세요</title>
+<style>
+:root{
+  --ink:#0E1F2E; --ink2:#25415A; --muted:#5E7689; --line:#E4EDF5;
+  --bg:#FBFAF7; --cream:#FAF7F0;
+  --mint:#0FB981; --sky:#0E9BE9; --amber:#F59E0B;
+  --dur:5.4s; --wrong:-90deg;
+  --S:min(86vw,54vh,600px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{margin:0;min-height:100svh;display:grid;place-items:center;overflow:hidden;
+  background:var(--bg);color:var(--ink);text-align:center;line-height:1.6;word-break:keep-all;
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
+  radial-gradient(56% 44% at 20% 6%,rgba(14,155,233,.14),transparent 68%),
+  radial-gradient(52% 42% at 82% 2%,rgba(15,185,129,.15),transparent 68%),
+  radial-gradient(74% 56% at 50% 108%,rgba(245,158,11,.11),transparent 72%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(14,31,46,.06) 1px,transparent 1px);background-size:24px 24px;
+  -webkit-mask-image:radial-gradient(66% 56% at 50% 42%,#000 8%,transparent 74%);
+  mask-image:radial-gradient(66% 56% at 50% 42%,#000 8%,transparent 74%)}
+.gate{position:relative;z-index:1;width:min(100%,600px);padding:clamp(14px,3vh,26px) clamp(18px,5vw,40px)}
+.tag{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 13px;border-radius:999px;
+  background:rgba(255,255,255,.9);border:1px solid rgba(228,237,245,.95);
+  box-shadow:0 6px 18px rgba(14,52,84,.07);font-size:11px;font-weight:900;letter-spacing:.12em;color:var(--sky)}
+.tag i{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(15,185,129,.16)}
+.stage{position:relative;width:var(--S);height:var(--S);margin:clamp(6px,1.6vh,16px) auto clamp(14px,2.4vh,24px);isolation:isolate}
+.halo{position:absolute;inset:-16%;border-radius:50%;z-index:0;
+  background:radial-gradient(50% 50% at 50% 50%,#fff 0%,rgba(255,255,255,.62) 44%,rgba(255,255,255,0) 72%)}
+.ghost{position:absolute;left:15%;top:15%;width:70%;height:70%;transform-origin:50% 50%;z-index:1;
+  opacity:0;animation:ghost var(--dur) linear infinite;will-change:opacity}
+.device{position:absolute;left:15%;top:15%;width:70%;height:70%;transform-origin:50% 50%;z-index:2;
+  filter:drop-shadow(0 16px 22px rgba(14,52,84,.16));
+  animation:turn var(--dur) linear infinite;will-change:transform,opacity}
+.halo,.ghost,.device,.swivel,.done{pointer-events:none}
+.swivel{position:absolute;right:0;top:2%;width:clamp(30px,9%,44px);aspect-ratio:1;z-index:3;
+  display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.92);
+  border:1px solid rgba(228,237,245,.95);box-shadow:0 8px 20px rgba(14,52,84,.09);
+  animation:swiv var(--dur) linear infinite}
+.swivel svg{width:62%;height:62%}
+.done{position:absolute;left:var(--dx);top:var(--dy);width:clamp(22px,8.4%,36px);aspect-ratio:1;z-index:4;
+  border-radius:50%;background:var(--mint);box-shadow:0 10px 20px rgba(15,185,129,.34);
+  display:grid;place-items:center;opacity:0;animation:done var(--dur) linear infinite}
+.done svg{width:62%;height:62%}
+.kicker{margin:0;font-size:11.5px;font-weight:900;letter-spacing:.13em;color:var(--sky);text-transform:uppercase}
+h1{margin:7px 0 0;font-size:clamp(23px,5.4vw,33px);font-weight:900;letter-spacing:-.035em;line-height:1.18}
+h1 em{font-style:normal;color:var(--sky)}
+.sub{margin:9px auto 0;max-width:32ch;font-size:clamp(12.5px,3.2vw,14px);font-weight:600;color:var(--muted);line-height:1.72}
+.specs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:13px 0 0}
+.specs span{padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);
+  font-size:10.5px;font-weight:800;color:var(--ink2);box-shadow:0 3px 10px rgba(14,52,84,.04)}
+.hint{margin:12px 0 0;font-size:11px;font-weight:800;color:var(--sky);letter-spacing:.01em}
+.foot{margin:14px 0 0;font-size:10px;font-weight:700;color:var(--muted);opacity:.75;letter-spacing:.04em}
+svg text{font-family:inherit;text-rendering:geometricPrecision}
+@keyframes turn{
+  0%,7%{transform:rotate(var(--wrong));opacity:1;animation-timing-function:cubic-bezier(.22,.72,.2,1)}
+  44%{transform:rotate(calc(var(--wrong) * -.045));animation-timing-function:cubic-bezier(.34,0,.3,1)}
+  52%,80%{transform:rotate(0deg);opacity:1;animation-timing-function:linear}
+  86%{transform:rotate(0deg) scale(.94);opacity:0;animation-timing-function:linear}
+  86.01%{transform:rotate(var(--wrong)) scale(1);opacity:0;animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  93%,100%{transform:rotate(var(--wrong)) scale(1);opacity:1}
+}
+@keyframes ghost{
+  0%,7%{opacity:.66;animation-timing-function:linear}
+  38%{opacity:.34;animation-timing-function:linear}
+  50%{opacity:0;animation-timing-function:linear}
+  87%{opacity:0;animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  93%,100%{opacity:.66}
+}
+@keyframes swiv{
+  0%,7%{opacity:1;transform:rotate(0) scale(1);animation-timing-function:linear}
+  30%{opacity:.9;transform:rotate(-12deg) scale(.97);animation-timing-function:linear}
+  48%{opacity:0;transform:rotate(-12deg) scale(.94);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  88%{opacity:0;transform:rotate(0) scale(.9);animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+  94%,100%{opacity:1;transform:rotate(0) scale(1)}
+}
+@keyframes done{
+  0%,50%{opacity:0;transform:scale(.55);animation-timing-function:cubic-bezier(.2,1.7,.4,1)}
+  58%{opacity:1;transform:scale(1.08);animation-timing-function:cubic-bezier(.3,0,.4,1)}
+  64%,80%{opacity:1;transform:scale(1);animation-timing-function:linear}
+  86%,100%{opacity:0;transform:scale(.9)}
+}
+@media (prefers-reduced-motion:reduce){
+  .device,.ghost,.swivel,.done{animation:none!important}
+  .device{transform:none}
+  .ghost{opacity:.3}
+  .swivel{opacity:.6}
+}
+</style>
+</head>
+<body>
+<main class="gate">
+  <p class="tag"><i></i>화면 방향 안내</p>
+  <div class="stage" style="--dx:73%;--dy:80%">
+    <div class="halo"></div>
+    <svg class="ghost" viewBox="0 0 384 512" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="6" y="6" width="372" height="500" rx="30" fill="rgba(14,155,233,.05)" stroke="#A6CBE7" stroke-width="2.4" stroke-dasharray="10 9" stroke-linecap="round"/><rect x="18" y="24" width="348" height="464" rx="19" fill="none" stroke="#A6CBE7" stroke-width="1.5" stroke-dasharray="5 8" stroke-opacity=".8"/></svg>
+    <svg class="device" viewBox="0 0 384 512" preserveAspectRatio="xMidYMid meet" role="img" aria-label="갤럭시 Z 폴드8 · 세로로 돌려주세요 기기 실루엣"><defs><linearGradient id="frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1EDE4"/><stop offset=".3" stop-color="#D8D1C4"/><stop offset=".6" stop-color="#B4ADA0"/><stop offset="1" stop-color="#E3DDD2"/></linearGradient><linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#F6F1E7"/></linearGradient><linearGradient id="tint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E9BE9" stop-opacity=".10"/><stop offset=".55" stop-color="#0FB981" stop-opacity=".05"/><stop offset="1" stop-color="#0FB981" stop-opacity="0"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".38" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="crease" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0E1F2E" stop-opacity="0"/><stop offset=".42" stop-color="#0E1F2E" stop-opacity=".10"/><stop offset=".52" stop-color="#fff" stop-opacity=".62"/><stop offset=".62" stop-color="#0E1F2E" stop-opacity=".06"/><stop offset="1" stop-color="#0E1F2E" stop-opacity="0"/></linearGradient></defs><filter id="sh" x="-30%" y="-24%" width="160%" height="152%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0E3454" flood-opacity=".22"/></filter><clipPath id="clip"><rect x="18" y="24" width="348" height="464" rx="19"/></clipPath><g filter="url(#sh)"><rect x="6" y="6" width="372" height="500" rx="30" fill="url(#frame)"/><rect x="7.6" y="7.6" width="368.8" height="496.8" rx="28.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.3"/><rect x="12" y="18" width="360" height="476" rx="18" fill="#0C1620"/><rect x="18" y="24" width="348" height="464" rx="19" fill="url(#scr)"/><rect x="2.8" y="224.0" width="3.4" height="64.0" rx="2" fill="#6E7885" opacity=".55"/><rect x="377.8" y="224.0" width="3.4" height="64.0" rx="2" fill="#6E7885" opacity=".55"/></g><g clip-path="url(#clip)"><rect x="18" y="24" width="348" height="464" fill="url(#scr)"/><rect x="18" y="24" width="348" height="232.0" fill="url(#tint)"/><circle cx="49.7" cy="63.6" r="6.6" fill="#0FB981"/><text x="61.2" y="68.1" font-size="12.88" font-weight="800" fill="#25415A" text-anchor="start" letter-spacing="-.02em">레일플러스 30역</text><rect x="290.5" y="55.6" width="50.5" height="20.2" rx="10.1" fill="rgba(14,155,233,.10)" stroke="none" stroke-width="0"/><text x="315.7" y="68.1" font-size="10.79" font-weight="900" fill="#0E9BE9" text-anchor="middle" letter-spacing="-.02em">01·12</text><text x="43.1" y="142.3" font-size="21.58" font-weight="900" fill="#0E1F2E" text-anchor="start" letter-spacing="-.02em">전국 30개 역,</text><text x="43.1" y="174.3" font-size="21.58" font-weight="900" fill="#0E1F2E" text-anchor="start" letter-spacing="-.02em">기차로만 <tspan fill="#0E9BE9">잇습니다.</tspan></text><text x="43.1" y="208.4" font-size="10.44" font-weight="700" fill="#5E7689" text-anchor="start" letter-spacing="-.02em">코레일 역명판 카드 30장 · 3박 4일</text><rect x="36.8" y="242.1" width="310.4" height="109.0" rx="15.7" fill="#fff" stroke="#E4EDF5" stroke-width="1.1"/><text x="52.5" y="263.7" font-size="10.09" font-weight="900" fill="#25415A" text-anchor="start" letter-spacing="-.02em">4일 루트 · 36회 탑승</text><path d="M54.2 320.6 C85.2 320.6 92.1 285.7 123.1 285.7 C154.1 285.7 161.0 320.6 192.0 320.6 C223.0 320.6 229.9 285.7 260.9 285.7 C291.9 285.7 298.8 320.6 329.8 320.6" fill="none" stroke="#0FB981" stroke-width="3.13" stroke-linecap="round" opacity=".9"/><circle cx="54.2" cy="320.6" r="3.8" fill="#fff" stroke="#0E9BE9" stroke-width="1.61"/><circle cx="123.1" cy="285.7" r="3.8" fill="#fff" stroke="#0E9BE9" stroke-width="1.61"/><circle cx="192.0" cy="320.6" r="3.8" fill="#fff" stroke="#0E9BE9" stroke-width="1.61"/><circle cx="260.9" cy="285.7" r="3.8" fill="#fff" stroke="#0E9BE9" stroke-width="1.61"/><circle cx="329.8" cy="320.6" r="3.8" fill="#fff" stroke="#0E9BE9" stroke-width="1.61"/><rect x="180.9" y="314.7" width="22.3" height="11.8" rx="3.8" fill="#0E1F2E"/><rect x="184.3" y="317.8" width="15.3" height="2.8" rx="1.4" fill="#0FB981"/><text x="54.2" y="340.7" font-size="9.40" font-weight="700" fill="#5E7689" text-anchor="middle" letter-spacing="-.02em">목포</text><text x="192.0" y="340.7" font-size="9.40" font-weight="700" fill="#5E7689" text-anchor="middle" letter-spacing="-.02em">대전</text><text x="329.8" y="340.7" font-size="9.40" font-weight="700" fill="#5E7689" text-anchor="middle" letter-spacing="-.02em">부산</text><rect x="36.8" y="365.0" width="148.2" height="67.3" rx="15.7" fill="#fff" stroke="#E4EDF5" stroke-width="1.1"/><text x="52.5" y="393.8" font-size="17.40" font-weight="900" fill="#F59E0B" text-anchor="start" letter-spacing="-.02em">36회</text><text x="52.5" y="412.9" font-size="9.05" font-weight="700" fill="#5E7689" text-anchor="start" letter-spacing="-.02em">탑승</text><rect x="199.0" y="365.0" width="148.2" height="67.3" rx="15.7" fill="#fff" stroke="#E4EDF5" stroke-width="1.1"/><text x="214.6" y="393.8" font-size="17.40" font-weight="900" fill="#0FB981" text-anchor="start" letter-spacing="-.02em">37만원대</text><text x="214.6" y="412.9" font-size="9.05" font-weight="700" fill="#5E7689" text-anchor="start" letter-spacing="-.02em">총 예산</text><text x="192.0" y="464.8" font-size="9.05" font-weight="700" fill="#5E7689" text-anchor="middle" letter-spacing="-.02em">어머니께 드리는 중간 보고</text><rect x="182.0" y="24.0" width="20" height="464.0" fill="url(#crease)"/><circle cx="322" cy="66" r="6.5" fill="#0E1F2E" opacity=".15"/><circle cx="322" cy="66" r="2.6" fill="#0E1F2E" opacity=".2"/><rect x="18" y="24" width="348" height="464" rx="19" fill="url(#glass)" opacity=".55"/></g><rect x="18" y="24" width="348" height="464" rx="19" fill="none" stroke="#0A1219" stroke-opacity=".35" stroke-width="1.6"/></svg>
+    <span class="swivel" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M31.5 20a11.6 11.6 0 1 0-4.2 8.9" fill="none" stroke="#0E9BE9" stroke-width="2.8" stroke-linecap="round"/><path d="M31.9 11.6v8.2h-8" fill="none" stroke="#0E9BE9" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="done" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path
+      d="M5 12.4 10.2 17.6 19.2 7.4" fill="none" stroke="#fff" stroke-width="2.8"
+      stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  </div>
+  <p class="kicker">갤럭시 Z 폴드8 · 내부 화면 4:3</p>
+  <h1>세로로 <em>돌려주세요</em></h1>
+  <p class="sub">4:3으로 넓어진 내부 화면은 세로일 때 카드와 표가 잘리지 않고 다 들어옵니다.</p>
+  <p class="specs"><span>4:3</span><span>내부 화면</span><span>펼친 상태</span></p>
+  <p class="hint">기기를 돌리면 이 안내는 저절로 사라집니다</p>
+  <p class="foot">레일플러스 30역 · 기차로만 잇는 겨울</p>
+</main>
+</body>
+</html>
