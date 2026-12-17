@@ -16,8 +16,8 @@
   --ar:1.111111;
   --h:min(55svh, calc(90vw * var(--ar)));
   --w:calc(var(--h) / var(--ar));
-  --f:calc(var(--w) * 0.00950);
-  --b:calc(var(--w) * 0.01150);
+  --f:calc(var(--w) * 0.00800);
+  --b:calc(var(--w) * 0.00950);
   --r:calc(var(--w) * 0.03800);
   --dw:calc(var(--w) - 2*(var(--f) + var(--b)));
   --dh:calc(var(--h) - 2*(var(--f) + var(--b)));
@@ -83,10 +83,10 @@ body{
 .face-cover{transform:rotateY(180deg);background:var(--frame)}
 .face-cover::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,0) 14%, rgba(255,255,255,0) 88%, rgba(14,31,46,.20) 100%)}
-.face-cover .bezel{position:absolute;inset:var(--f) var(--f) var(--f) calc(var(--f) * 1.25);background:#05080C;
-  border-radius:0 calc(var(--r) - var(--f)) calc(var(--r) - var(--f)) calc(var(--r) - var(--f))}
-.face-cover .glass{position:absolute;inset:var(--b) var(--b) var(--b) calc(var(--b) * 1.15);overflow:hidden;
-  border-radius:0 calc(var(--r) - var(--f) - var(--b)) calc(var(--r) - var(--f) - var(--b)) calc(var(--r) - var(--f) - var(--b))}
+.face-cover .bezel{position:absolute;inset:var(--f);background:#05080C;
+  border-radius:calc(var(--r) - var(--f))}
+.face-cover .glass{position:absolute;inset:var(--b);overflow:hidden;
+  border-radius:calc(var(--r) - var(--f) - var(--b))}
 
 /* ---------- 내부 화면(반씩 잘라 이어 붙인 하나의 화면) ---------- */
 .screen{position:absolute;top:0;left:0;width:var(--dw);height:var(--dh);overflow:hidden;
@@ -133,33 +133,49 @@ body{
 .face-left .crease{right:0;background:linear-gradient(270deg, rgba(14,31,46,.10), rgba(14,31,46,.015) 62%, rgba(255,255,255,0))}
 .face-right .crease{left:0;background:linear-gradient(90deg, rgba(14,31,46,.10), rgba(14,31,46,.015) 62%, rgba(255,255,255,0))}
 
+/* 힌지 노치 — 펼침선(중앙) 위·아래 끝의 작은 홈 */
+.face-left .glass::before,.face-left .glass::after,
+.leaf-back .face-right .glass::before,.leaf-back .face-right .glass::after{
+  content:"";position:absolute;width:6.2%;height:1.05%;background:#05080C;z-index:3;pointer-events:none}
+.face-left .glass::before{top:0;right:0;border-bottom-left-radius:100% 130%}
+.face-left .glass::after{bottom:0;right:0;border-top-left-radius:100% 130%}
+.leaf-back .face-right .glass::before{top:0;left:0;border-bottom-right-radius:100% 130%}
+.leaf-back .face-right .glass::after{bottom:0;left:0;border-top-right-radius:100% 130%}
+/* 내부 화면 펀치홀 카메라 */
+.punch{position:absolute;left:84%;top:4%;width:4.6%;aspect-ratio:1;translate:-50% -50%;
+  border-radius:50%;background:radial-gradient(circle at 36% 32%, #22384A 0%, #050B12 60%, #000 100%);
+  box-shadow:0 0 0 1px rgba(10,16,24,.22), 0 0 0 3px rgba(10,16,24,.07);z-index:4;pointer-events:none}
+
 /* ---------- 커버 화면(닫힌 상태) ---------- */
-.cover{position:absolute;top:calc(var(--b) * 1.15);bottom:calc(var(--b) * 1.15);left:50%;translate:-50% 0;
-  aspect-ratio:var(--car);max-width:calc(100% - var(--b) * 2.4);
-  overflow:hidden;container-type:size;border-radius:calc(var(--r) * .55);
-  background:radial-gradient(95% 62% at 50% 0%, #18374F 0%, #0F2333 56%, #0B1B29 100%)}
+.cover{position:absolute;inset:0;overflow:hidden;container-type:size;border-radius:calc(var(--r) - var(--f) - var(--b));
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(14,52,84,.075) 1px, rgba(14,52,84,0) 1.6px),
+    radial-gradient(78% 62% at 14% 4%, rgba(14,155,233,.10), rgba(14,155,233,0) 62%),
+    radial-gradient(72% 58% at 88% 100%, rgba(15,185,129,.12), rgba(15,185,129,0) 64%),
+    linear-gradient(158deg,#FFFDF8 0%,#FBF6EC 48%,#FDFAF4 100%);
+  background-size:5.6cqw 5.6cqw, auto, auto, auto}
 .cover::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(128deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 34%, rgba(255,255,255,0) 68%, rgba(255,255,255,.09) 100%)}
+  background:linear-gradient(128deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,0) 34%, rgba(255,255,255,0) 68%, rgba(14,31,46,.05) 100%)}
 .cv-halo{position:absolute;left:50%;top:38%;width:78cqw;height:78cqw;translate:-50% -50%;
-  border-radius:50%;background:radial-gradient(closest-side, rgba(15,185,129,.30), rgba(15,185,129,0) 72%);
+  border-radius:50%;background:radial-gradient(closest-side, rgba(15,185,129,.22), rgba(15,185,129,0) 72%);
   animation:halo var(--dur) linear infinite}
 .cv-cam{position:absolute;left:50%;top:4.2cqh;translate:-50% 0;width:6.4cqw;height:6.4cqw;border-radius:50%;
-  background:radial-gradient(circle at 36% 34%, #22384A, #050B12 66%);box-shadow:0 0 0 1px rgba(255,255,255,.10)}
+  background:radial-gradient(circle at 36% 34%, #2A4054, #050B12 66%);box-shadow:0 0 0 1px rgba(10,16,24,.20), 0 0 0 3px rgba(10,16,24,.06)}
 .cv-num{position:absolute;left:0;right:0;top:27cqh;text-align:center;font-size:26cqw;font-weight:900;
   line-height:.86;letter-spacing:-.09em;
-  background:linear-gradient(150deg,#8BF3C9,#0FB981 46%,#0E9BE9 100%);
+  background:linear-gradient(150deg,#34D399,#0FB981 44%,#0E9BE9 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:num var(--dur) linear infinite}
 .cv-cap{position:absolute;left:0;right:0;top:53cqh;text-align:center;font-size:3.9cqw;font-weight:800;
-  letter-spacing:.02em;color:#C7D9E6}
-.cv-line{position:absolute;left:14cqw;right:14cqw;top:63cqh;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0))}
+  letter-spacing:.02em;color:var(--ink2)}
+.cv-line{position:absolute;left:14cqw;right:14cqw;top:63cqh;height:1px;background:linear-gradient(90deg,rgba(37,65,90,0),rgba(37,65,90,.22),rgba(37,65,90,0))}
 .cv-cta{position:absolute;left:50%;top:71cqh;translate:-50% 0;display:flex;align-items:center;gap:2.4cqw;
-  padding:2.4cqw 4.4cqw;border-radius:99px;background:rgba(255,255,255,.07);
-  border:1px solid rgba(255,255,255,.18);animation:cta var(--dur) linear infinite}
-.cv-cta span{font-size:3.5cqw;font-weight:900;letter-spacing:.04em;color:#EAF6FF;white-space:nowrap}
-.cv-cta svg{width:5cqw;height:5cqw;display:block;stroke:#8BF3C9;stroke-width:2;fill:none;
+  padding:2.4cqw 4.4cqw;border-radius:99px;background:#fff;
+  border:1px solid var(--line);box-shadow:0 6px 18px rgba(14,52,84,.10);animation:cta var(--dur) linear infinite}
+.cv-cta span{font-size:3.5cqw;font-weight:900;letter-spacing:.04em;color:var(--ink);white-space:nowrap}
+.cv-cta svg{width:5cqw;height:5cqw;display:block;stroke:var(--acc);stroke-width:2;fill:none;
   stroke-linecap:round;stroke-linejoin:round}
 .cv-meta{position:absolute;left:0;right:0;bottom:7cqh;text-align:center;font-size:2.9cqw;font-weight:700;
-  letter-spacing:.12em;color:rgba(199,217,230,.62)}
+  letter-spacing:.12em;color:var(--muted);opacity:.72}
 
 /* ---------- 캡션 ---------- */
 .cap{text-align:center;max-width:34rem}
@@ -267,6 +283,7 @@ body{
 <div class="s-foot"><span class="s-tag on">4일</span><span class="s-tag">6일</span><span class="s-tag">한티역 출발</span></div>
 <div class="s-flash"></div>
 <div class="s-sheen"></div></div>
+                <div class="punch" aria-hidden="true"></div>
                 <div class="crease"></div>
               </div></div>
             </div>
