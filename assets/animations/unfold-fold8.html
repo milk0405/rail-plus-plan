@@ -16,9 +16,9 @@
   --ar:0.750000;
   --h:min(52svh, calc(78vw * var(--ar)));
   --w:calc(var(--h) / var(--ar));
-  --f:calc(var(--w) * 0.01100);
-  --b:calc(var(--w) * 0.01300);
-  --r:calc(var(--w) * 0.06000);
+  --f:calc(var(--w) * 0.00950);
+  --b:calc(var(--w) * 0.01050);
+  --r:calc(var(--w) * 0.05000);
   --dw:calc(var(--w) - 2*(var(--f) + var(--b)));
   --dh:calc(var(--h) - 2*(var(--f) + var(--b)));
   --car:10/16;
@@ -223,6 +223,16 @@ body{
   .cast{opacity:.9}
   .s-flash,.s-sheen{opacity:0}
 }
+
+/* 4:3 화면 보정 — 폭 기준(cqw)은 4:3에서 글자가 커지므로 높이 기준으로 다시 맞춘다 */
+.s-kicker{font-size:3.0cqh;letter-spacing:.16em}
+.s-title{font-size:5.2cqh;max-width:40cqw;margin-top:.9cqh}
+.s-chip{font-size:2.9cqh;padding:1.2cqh 2.6cqh}
+.s-big{font-size:32cqh;line-height:.8}
+.s-foot{gap:1.9cqh;bottom:4.5cqh}
+.s-tag{font-size:3.05cqh;padding:1.35cqh 2.9cqh}
+.s-head{top:6cqh}
+.s-lab{font-size:19px}
 </style>
 </head>
 <body>
@@ -240,7 +250,7 @@ body{
       <path class="s-rail" d="M95.0 633.8 C215.0 693.8 330.0 525.0 345.0 450.0 C360.0 378.8 520.0 390.0 615.0 371.2 C710.0 352.5 610.0 236.2 760.0 153.8"/>
       <circle cx="125.4" cy="644.3" r="7.8" fill="#0E1F2E" stroke="#0E9BE9" stroke-width="2.4"/><circle cx="154.3" cy="646.2" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="182.7" cy="640.9" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="209.3" cy="629.7" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="233.8" cy="614.2" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="256.0" cy="595.7" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="276.2" cy="574.9" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="294.4" cy="552.4" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="310.7" cy="528.4" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="325.0" cy="503.2" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="336.9" cy="476.8" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="345.2" cy="449.1" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="359.5" cy="424.4" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="383.6" cy="408.6" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="410.9" cy="399.0" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="439.2" cy="392.8" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="467.8" cy="388.4" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="496.6" cy="385.1" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="525.4" cy="382.3" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="554.2" cy="379.6" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="583.0" cy="376.3" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="611.6" cy="371.9" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="638.8" cy="362.4" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="656.9" cy="340.4" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="663.6" cy="312.3" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="667.3" cy="283.5" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="672.9" cy="255.2" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="683.1" cy="228.1" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="698.5" cy="203.6" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="718.3" cy="182.6" r="7.8" fill="#0E1F2E" stroke="#0E9BE9" stroke-width="2.4"/>
       <g class="s-train" transform="translate(434.0 393.7) rotate(-11.0)"><rect x="-46" y="-17" width="92" height="34" rx="12" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="2.6"/><path d="M-46 6 h92" stroke="#0E1F2E" stroke-width="2.2" opacity=".45"/><rect x="-34" y="-10" width="30" height="12" rx="5" fill="#0E9BE9" opacity=".85"/><rect x="-1" y="-10" width="20" height="12" rx="5" fill="#0E9BE9" opacity=".55"/><circle cx="-30" cy="12" r="3.4" fill="#0E1F2E"/><circle cx="30" cy="12" r="3.4" fill="#0E1F2E"/></g>
-      <text class="s-lab" x="159.4" y="630.3" text-anchor="start">한티</text><text class="s-lab" x="531.6" y="342.3" text-anchor="middle">대전</text><text class="s-lab" x="668.7" y="201.0" text-anchor="end">부산</text>
+      <text class="s-lab" x="531.6" y="342.3" text-anchor="middle">대전</text><text class="s-lab" x="668.7" y="201.0" text-anchor="end">부산</text>
     </svg>
 <div class="s-head">
   <div><span class="s-kicker">레일플러스</span><h2 class="s-title">전국일주 <b>30</b>개 역</h2></div>
@@ -262,7 +272,7 @@ body{
       <path class="s-rail" d="M95.0 633.8 C215.0 693.8 330.0 525.0 345.0 450.0 C360.0 378.8 520.0 390.0 615.0 371.2 C710.0 352.5 610.0 236.2 760.0 153.8"/>
       <circle cx="125.4" cy="644.3" r="7.8" fill="#0E1F2E" stroke="#0E9BE9" stroke-width="2.4"/><circle cx="154.3" cy="646.2" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="182.7" cy="640.9" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="209.3" cy="629.7" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="233.8" cy="614.2" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="256.0" cy="595.7" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="276.2" cy="574.9" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="294.4" cy="552.4" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="310.7" cy="528.4" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="325.0" cy="503.2" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="336.9" cy="476.8" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="345.2" cy="449.1" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="359.5" cy="424.4" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="383.6" cy="408.6" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="410.9" cy="399.0" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="439.2" cy="392.8" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="467.8" cy="388.4" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="496.6" cy="385.1" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="525.4" cy="382.3" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="554.2" cy="379.6" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="583.0" cy="376.3" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="611.6" cy="371.9" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="638.8" cy="362.4" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="656.9" cy="340.4" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="663.6" cy="312.3" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="667.3" cy="283.5" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="672.9" cy="255.2" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="683.1" cy="228.1" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="698.5" cy="203.6" r="5.2" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="1.9"/><circle cx="718.3" cy="182.6" r="7.8" fill="#0E1F2E" stroke="#0E9BE9" stroke-width="2.4"/>
       <g class="s-train" transform="translate(434.0 393.7) rotate(-11.0)"><rect x="-46" y="-17" width="92" height="34" rx="12" fill="#FFFFFF" stroke="#0E9BE9" stroke-width="2.6"/><path d="M-46 6 h92" stroke="#0E1F2E" stroke-width="2.2" opacity=".45"/><rect x="-34" y="-10" width="30" height="12" rx="5" fill="#0E9BE9" opacity=".85"/><rect x="-1" y="-10" width="20" height="12" rx="5" fill="#0E9BE9" opacity=".55"/><circle cx="-30" cy="12" r="3.4" fill="#0E1F2E"/><circle cx="30" cy="12" r="3.4" fill="#0E1F2E"/></g>
-      <text class="s-lab" x="159.4" y="630.3" text-anchor="start">한티</text><text class="s-lab" x="531.6" y="342.3" text-anchor="middle">대전</text><text class="s-lab" x="668.7" y="201.0" text-anchor="end">부산</text>
+      <text class="s-lab" x="531.6" y="342.3" text-anchor="middle">대전</text><text class="s-lab" x="668.7" y="201.0" text-anchor="end">부산</text>
     </svg>
 <div class="s-head">
   <div><span class="s-kicker">레일플러스</span><h2 class="s-title">전국일주 <b>30</b>개 역</h2></div>
