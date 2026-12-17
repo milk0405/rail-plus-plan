@@ -14,7 +14,7 @@
   --dur:7.8s;
   /* 기기 비율: --ar = 펼친 내부 화면의 높이/너비 */
   --ar:1.111111;
-  --h:min(55svh, calc(78vw * var(--ar)));
+  --h:min(55svh, calc(90vw * var(--ar)));
   --w:calc(var(--h) / var(--ar));
   --f:calc(var(--w) * 0.00950);
   --b:calc(var(--w) * 0.01150);
@@ -238,7 +238,7 @@ body{
 
 /* 넓은 화면(데스크톱·펼친 태블릿)에서는 기기를 조금 더 크게 */
 @media (min-aspect-ratio:1/1){
-  :root{--h:min(68svh, calc(46vw * var(--ar)))}
+  :root{--h:min(68svh, calc(66vw * var(--ar)))}
 }
 </style>
 </head>
