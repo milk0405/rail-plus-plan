@@ -3375,6 +3375,8 @@ const FoldGuard=(()=>{
   const el=$('#foldguard');
   const q=(()=>{try{return new URLSearchParams(location.search)}catch(e){return null}})();
   const ua=navigator.userAgent||'';
+  let uaModel='';
+  let modelPending=!!(navigator.userAgentData&&typeof navigator.userAgentData.getHighEntropyValues==='function');
   const ipadOS=/iPad/.test(ua)||(/Macintosh|Mac OS X/.test(ua)&&(navigator.maxTouchPoints||0)>1);
   const state={mode:'none', anim:''};
   const title=el?$('.fg-title',el):null, sub=el?$('.fg-sub',el):null, hint=el?$('.fg-hint',el):null;
@@ -3390,11 +3392,13 @@ const FoldGuard=(()=>{
     if(v==='fold7'||v==='fold8'||v==='fold8u'||v==='s10'||v==='ipad'||v==='other') return v;
     if(v==='fold') return 'fold7';
     if(v==='phone') return 's10';
-    if(RE_FOLD7.test(ua)) return 'fold7';
-    if(RE_FOLD8U.test(ua)) return 'fold8u';
+    const id=uaModel?(ua+' '+uaModel):ua;
+    if(RE_FOLD7.test(id)) return 'fold7';
+    if(RE_FOLD8U.test(id)) return 'fold8u';
     if(ipadOS) return 'ipad';
-    if(RE_S10.test(ua)) return 's10';
-    if(RE_FOLD.test(ua)) return screenRatio()>=1.24?'fold8':'fold7';   /* 그 외 SM-F9xx: 4:3 계열이면 폴드8 기본형 */
+    if(RE_S10.test(id)) return 's10';
+    if(RE_FOLD.test(id)) return screenRatio()>=1.24?'fold8':'fold7';   /* 그 외 SM-F9xx: 4:3 계열이면 폴드8 기본형 */
+    if(modelPending) return 'off';                                      /* Client Hints 모델명 수신 전 깜빡임 방지 */
     return 'other';
   }
   function pick(){
@@ -3452,6 +3456,14 @@ const FoldGuard=(()=>{
     apply();
     setTimeout(()=>relayout(),30);
   });
+  if(modelPending){
+    navigator.userAgentData.getHighEntropyValues(['model']).then(d=>{
+      if(d&&d.model) uaModel=String(d.model);
+    }).catch(()=>{}).finally(()=>{
+      modelPending=false;
+      apply();
+    });
+  }
   return { apply, blocking, mode:()=>state.mode, anim:()=>state.anim };
 })();
 
