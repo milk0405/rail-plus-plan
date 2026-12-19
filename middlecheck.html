@@ -14,7 +14,9 @@
   --shadow:0 18px 50px rgba(14,52,84,.10);
   --shadow-sm:0 6px 20px rgba(14,52,84,.07);
   --nav-h:64px;
+  --tx:1; /* 큰 글씨 토글 배수 */
 }
+html[data-bigtext="1"]{--tx:1.17}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);
@@ -24,7 +26,7 @@ h1,h2,h3,h4{margin:0;line-height:1.15;letter-spacing:-.025em;font-weight:900}
 p{margin:0}
 ul{margin:0;padding:0;list-style:none}
 b{font-weight:800}
-.mut{color:var(--muted);font-weight:600;font-size:12.5px}
+.mut{color:var(--muted);font-weight:600;font-size:calc(14px * var(--tx))}
 .wrap{max-width:1180px;margin:0 auto;padding:0 44px}
 .sprite{position:absolute;width:0;height:0;overflow:hidden}
 
@@ -32,20 +34,39 @@ b{font-weight:800}
 #nav{position:fixed;inset:0 0 auto 0;height:var(--nav-h);z-index:90;display:flex;align-items:center;
   background:rgba(251,250,247,.84);backdrop-filter:saturate(1.4) blur(16px);border-bottom:1px solid rgba(228,237,245,.9)}
 #nav .wrap{display:flex;align-items:center;gap:22px;width:100%}
-.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:15px;letter-spacing:-.02em;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:calc(16.5px * var(--tx));letter-spacing:-.02em;white-space:nowrap}
 .brand i{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,var(--mint),var(--sky));display:block}
 .navlinks{display:flex;gap:2px;margin-left:auto}
-.navlinks a{font-size:13px;font-weight:700;color:var(--muted);text-decoration:none;padding:8px 11px;border-radius:999px;transition:.25s;white-space:nowrap}
+.navlinks a{font-size:calc(14.5px * var(--tx));font-weight:700;color:var(--muted);text-decoration:none;padding:8px 11px;border-radius:999px;transition:.25s;white-space:nowrap}
 .navlinks a:hover{color:var(--ink);background:#fff}
 .navlinks a.on{color:var(--ink);background:#fff;box-shadow:var(--shadow-sm)}
+/* 큰 글씨 토글 — 상단 내비게이션 오른쪽 */
+.bigtext{display:inline-flex;align-items:center;gap:8px;margin-left:10px;padding:4px 2px;border:0;background:none;cursor:pointer;
+  font:inherit;font-weight:800;color:var(--muted);white-space:nowrap;flex:none;border-radius:999px;transition:color .2s}
+.bigtext:hover{color:var(--ink)}
+.bt-label{font-size:13px;letter-spacing:-.01em}
+.bt-switch{position:relative;display:block;width:40px;height:23px;border-radius:999px;background:#D7E2EC;transition:background .25s;flex:none}
+.bt-switch i{position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(14,52,84,.28);transition:transform .25s}
+html[data-bigtext="1"] .bigtext{color:var(--ink)}
+html[data-bigtext="1"] .bt-switch{background:var(--sky)}
+html[data-bigtext="1"] .bt-switch i{transform:translateX(17px)}
+@media (max-width:1160px){
+  .navlinks{display:none}
+  .bigtext{margin-left:auto}
+}
+@media (max-width:480px){
+  #nav .wrap{gap:10px}
+  .brand-sub{display:none}
+}
+/* 큰 글씨 토글 CSS 끝 */
 #progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--sky),var(--mint));transition:width .1s linear}
 
 /* type */
-.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:900;letter-spacing:.14em;
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:calc(13.5px * var(--tx));font-weight:900;letter-spacing:.14em;
   text-transform:uppercase;color:var(--sky)}
 .kicker::before{content:"";width:22px;height:2px;background:currentColor;display:block}
-h2.sec{font-size:clamp(30px,3.6vw,46px);margin:14px 0 14px}
-.lede{font-size:clamp(15.5px,1.3vw,18.5px);color:var(--ink2);max-width:64ch}
+h2.sec{font-size:calc(clamp(32px,3.8vw,48px) * var(--tx));margin:14px 0 14px}
+.lede{font-size:calc(clamp(17px,1.4vw,20px) * var(--tx));color:var(--ink2);max-width:64ch}
 section.pad{padding:clamp(64px,8vw,120px) 0;scroll-margin-top:var(--nav-h)}
 /* 크림색 섹션은 위아래 경계를 본문 배경색과 부드럽게 이어 준다 */
 section.pad[style*="background:var(--cream)"]{background:linear-gradient(180deg,var(--bg) 0,var(--cream) 150px,var(--cream) calc(100% - 150px),var(--bg) 100%)!important}
@@ -59,15 +80,15 @@ section,header{scroll-margin-top:var(--nav-h)}
   background:radial-gradient(58% 58% at 18% 28%,rgba(14,155,233,.14),transparent 70%),
              radial-gradient(50% 50% at 86% 12%,rgba(15,185,129,.14),transparent 70%);filter:blur(6px)}
 .hero-in{position:relative;z-index:1;padding:30px 0 70px}
-.hero-k{font-size:13px;font-weight:900;letter-spacing:.18em;color:var(--sky);text-transform:uppercase}
-h1{font-size:clamp(38px,6.3vw,86px);margin:18px 0 0;letter-spacing:-.045em}
+.hero-k{font-size:calc(14px * var(--tx));font-weight:900;letter-spacing:.18em;color:var(--sky);text-transform:uppercase}
+h1{font-size:calc(clamp(40px,6.4vw,88px) * var(--tx));margin:18px 0 0;letter-spacing:-.045em}
 h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint) 72%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero-sub{font-size:clamp(15.5px,1.55vw,20px);color:var(--ink2);margin-top:22px;max-width:58ch}
+.hero-sub{font-size:calc(clamp(17px,1.6vw,21px) * var(--tx));color:var(--ink2);margin-top:22px;max-width:58ch}
 .hero-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 17px;box-shadow:var(--shadow-sm);min-width:128px}
-.stat b{display:block;font-size:23px;letter-spacing:-.03em}
-.stat span{font-size:12px;color:var(--muted);font-weight:700}
-.scrollcue{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);font-size:12px;font-weight:800;color:var(--muted);
+.stat b{display:block;font-size:calc(25px * var(--tx));letter-spacing:-.03em}
+.stat span{font-size:calc(13.5px * var(--tx));color:var(--muted);font-weight:700}
+.scrollcue{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);font-size:calc(13px * var(--tx));font-weight:800;color:var(--muted);
   display:flex;flex-direction:column;align-items:center;gap:8px}
 .scrollcue i{width:1px;height:32px;background:linear-gradient(var(--muted),transparent);animation:cue 1.8s infinite}
 @keyframes cue{0%{transform:scaleY(.2);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(.2);transform-origin:top}}
@@ -80,19 +101,19 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint)
 .g5 .card{padding:18px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow-sm)}
-.card h3{font-size:19px;margin-bottom:8px}
-.card p{font-size:14.5px;color:var(--ink2)}
-.card .num{font-size:12px;font-weight:900;color:var(--sky);letter-spacing:.12em;margin-bottom:8px}
-.big{font-size:clamp(26px,3vw,40px);font-weight:900;letter-spacing:-.04em;line-height:1}
-.tick{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--ink2);padding:8px 0}
+.card h3{font-size:calc(21px * var(--tx));margin-bottom:8px}
+.card p{font-size:calc(16.5px * var(--tx));color:var(--ink2)}
+.card .num{font-size:calc(13.5px * var(--tx));font-weight:900;color:var(--sky);letter-spacing:.12em;margin-bottom:8px}
+.big{font-size:calc(clamp(27px,3.1vw,42px) * var(--tx));font-weight:900;letter-spacing:-.04em;line-height:1}
+.tick{display:flex;gap:12px;align-items:flex-start;font-size:calc(16.5px * var(--tx));color:var(--ink2);padding:8px 0}
 .tick i{flex:none;width:22px;height:22px;border-radius:8px;background:rgba(15,185,129,.14);color:#06996A;
-  display:grid;place-items:center;font-size:12px;font-weight:900;margin-top:2px;font-style:normal}
-.quote{font-size:clamp(19px,2.2vw,29px);font-weight:900;letter-spacing:-.03em;line-height:1.42;
+  display:grid;place-items:center;font-size:calc(13px * var(--tx));font-weight:900;margin-top:2px;font-style:normal}
+.quote{font-size:calc(clamp(20px,2.3vw,30px) * var(--tx));font-weight:900;letter-spacing:-.03em;line-height:1.42;
   border-left:4px solid var(--mint);padding-left:22px;margin-top:30px;color:var(--ink)}
 
 /* tables */
-.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
-.tbl th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:9px 12px;font-weight:900}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:calc(16.5px * var(--tx))}
+.tbl th{font-size:calc(13.5px * var(--tx));text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:9px 12px;font-weight:900}
 .tbl td{padding:13px 12px;border-top:1px solid var(--line);vertical-align:middle}
 .tbl tr:last-child td{border-bottom:1px solid var(--line)}
 .tbl td:first-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}
@@ -102,7 +123,7 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint)
 .tbl tr.sum td:first-child{border-radius:14px 0 0 14px}
 .tbl tr.sum td:last-child{border-radius:0 14px 14px 0}
 .tblwrap{overflow-x:auto;margin-top:24px;border-radius:18px;background:#fff;padding:6px}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;padding:5px 11px;border-radius:999px;background:#EFF6FD;color:#0A6EC0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:calc(13.5px * var(--tx));font-weight:900;padding:5px 11px;border-radius:999px;background:#EFF6FD;color:#0A6EC0}
 .chip.mint{background:#E9FAF3;color:#06885C} .chip.amber{background:#FEF6E7;color:#A65D00}
 .chip.violet{background:#F1EEFE;color:#5B49E0} .chip.rose{background:#FEEDF0;color:#C21B38}
 
@@ -112,12 +133,12 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint)
 .scard{min-height:60vh;display:flex;flex-direction:column;justify-content:center;gap:14px;
   opacity:.3;transition:opacity .5s ease}
 .scard.on{opacity:1}
-.scard .day{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:900;letter-spacing:.1em;color:#fff;
+.scard .day{display:inline-flex;align-items:center;gap:8px;font-size:calc(13.5px * var(--tx));font-weight:900;letter-spacing:.1em;color:#fff;
   padding:6px 13px;border-radius:999px;background:var(--d1);width:fit-content}
-.scard h3{font-size:clamp(23px,2.5vw,32px);letter-spacing:-.03em}
-.scard p{font-size:15.5px;color:var(--ink2);max-width:46ch}
+.scard h3{font-size:calc(clamp(25px,2.7vw,35px) * var(--tx));letter-spacing:-.03em}
+.scard p{font-size:calc(17.5px * var(--tx));color:var(--ink2);max-width:46ch}
 .scard .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
-.scard .meta span{font-size:12px;font-weight:800;color:var(--muted);background:#fff;
+.scard .meta span{font-size:calc(13.5px * var(--tx));font-weight:800;color:var(--muted);background:#fff;
   border:1px solid var(--line);padding:6px 11px;border-radius:10px}
 .jmap{position:sticky;top:var(--nav-h);height:calc(100svh - var(--nav-h));display:flex;flex-direction:column;justify-content:center;padding:14px 0}
 .mapstage{position:relative;width:100%;height:100%;max-height:calc(100svh - var(--nav-h) - 28px);
@@ -136,17 +157,17 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint)
 .mapstage .hud{position:absolute;left:14px;top:14px;right:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none;z-index:3}
 .hudcard{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);
   border-radius:16px;padding:9px 13px;box-shadow:var(--shadow-sm);transition:.45s;max-width:62%}
-.hudcard .t{font-size:10.5px;font-weight:900;letter-spacing:.12em;color:var(--muted)}
-.hudcard .v{font-size:17px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
-.hudcard .s{font-size:11.5px;font-weight:700;color:var(--muted)}
+.hudcard .t{font-size:calc(12.5px * var(--tx));font-weight:900;letter-spacing:.12em;color:var(--muted)}
+.hudcard .v{font-size:calc(20px * var(--tx));font-weight:900;letter-spacing:-.03em;line-height:1.25}
+.hudcard .s{font-size:calc(13.5px * var(--tx));font-weight:700;color:var(--muted)}
 .mapstage.night .hudcard{background:rgba(16,30,50,.78);border-color:rgba(255,255,255,.14)}
 .mapstage.night .hudcard .v{color:#F2F7FF}
 .mapstage.night .hudcard .s,.mapstage.night .hudcard .t{color:#A9C0DA}
-.trainbadge{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:900;padding:5px 10px;border-radius:999px;
+.trainbadge{display:inline-flex;align-items:center;gap:7px;font-size:calc(14px * var(--tx));font-weight:900;padding:5px 10px;border-radius:999px;
   background:#0E1F2E;color:#fff;white-space:nowrap}
 .trainbadge i{width:9px;height:9px;border-radius:50%;display:block}
 .mapctl{position:absolute;right:12px;bottom:12px;display:flex;gap:7px;z-index:4}
-.mapctl button{font:inherit;font-size:12px;font-weight:900;padding:8px 13px;border-radius:999px;cursor:pointer;
+.mapctl button{font:inherit;font-size:calc(14px * var(--tx));font-weight:900;padding:8px 13px;border-radius:999px;cursor:pointer;
   border:1px solid rgba(14,31,46,.1);background:rgba(255,255,255,.92);color:var(--ink);box-shadow:var(--shadow-sm);transition:.25s}
 .mapctl button.on{background:#0E1F2E;color:#fff;border-color:#0E1F2E}
 .mapstage.night .mapctl button{background:rgba(16,30,50,.82);color:#DCE9F7;border-color:rgba(255,255,255,.16)}
@@ -155,7 +176,7 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint)
 .bub{position:absolute;left:0;top:0;transform:translate(-50%,-100%);opacity:0;transition:opacity .4s ease;
   will-change:transform;
   background:#fff;border:1px solid var(--line);border-radius:13px;padding:6px 10px;box-shadow:var(--shadow-sm);
-  font-size:12px;font-weight:900;white-space:nowrap;color:var(--ink);letter-spacing:-.01em}
+  font-size:calc(14px * var(--tx));font-weight:900;white-space:nowrap;color:var(--ink);letter-spacing:-.01em}
 .bub::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:#fff;
   border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
 .bub.on{opacity:1}
@@ -171,8 +192,8 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint)
 .mapstage.ov .tourmap .ghost{opacity:.5}
 .tourmap .glow{fill:rgba(14,155,233,.16);transition:.4s;r:var(--glowr,11px)}
 .tourmap .dot{fill:#fff;stroke:#54A8DC;stroke-width:1.6;vector-effect:non-scaling-stroke;transition:.4s;r:var(--dotr,5.4px)}
-.tourmap .lbl{font-size:var(--lblfs,10px);font-weight:800;fill:#25415A;paint-order:stroke;stroke:#fff;
-  stroke-width:calc(var(--lblfs,10px) * .3);stroke-linejoin:round;transition:opacity .4s,fill .6s}
+.tourmap .lbl{font-size:calc(var(--lblfs,12px) * var(--tx));font-weight:800;fill:#25415A;paint-order:stroke;stroke:#fff;
+  stroke-width:calc(var(--lblfs,12px) * .3 * var(--tx));stroke-linejoin:round;transition:opacity .4s,fill .6s}
 .tourmap[data-zoom="far"] .stn.minor .lbl{opacity:0}
 .tourmap .stn.upcoming .glow{fill:rgba(14,155,233,.18)}
 .tourmap .stn.upcoming .dot{fill:#fff;stroke:#54A8DC}
@@ -181,7 +202,7 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint)
 .tourmap .stn.stay.visited .dot{fill:#0E9BE9}
 .tourmap .stn.cur .glow{fill:rgba(242,65,90,.24)}
 .tourmap .stn.cur .dot{fill:#F2415A;stroke:#fff}
-.tourmap .stn.cur .lbl{font-weight:900;font-size:calc(var(--lblfs,10px) * 1.22);fill:#C21B38}
+.tourmap .stn.cur .lbl{font-weight:900;font-size:calc(var(--lblfs,12px) * 1.22 * var(--tx));fill:#C21B38}
 .mapstage.night .tourmap .lbl{fill:#DCE9F7;stroke:#16263D}
 .mapstage.night .tourmap .coast,.mapstage.night .tourmap .island{fill:#16263D;stroke:#4C6C8E}
 .mapstage.night .tourmap .rleg{filter:brightness(1.35) saturate(1.08)}
@@ -198,19 +219,19 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint)
 .daygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
 .daycard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow-sm)}
 .dayhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-.dayhead h4{font-size:15.5px}
-.dayhead span{font-size:11.5px;font-weight:900;color:var(--muted)}
-.leg{display:grid;grid-template-columns:46px 1fr auto;gap:9px;align-items:center;font-size:12.5px;padding:4px 7px;border-radius:8px}
+.dayhead h4{font-size:calc(17.5px * var(--tx))}
+.dayhead span{font-size:calc(13px * var(--tx));font-weight:900;color:var(--muted)}
+.leg{display:grid;grid-template-columns:46px 1fr auto;gap:9px;align-items:center;font-size:calc(14.5px * var(--tx));padding:4px 7px;border-radius:8px}
 .leg:nth-child(even){background:#F8FBFE}
 .leg .t{font-weight:900;font-variant-numeric:tabular-nums}
 .leg .s b{color:#A7BACB;font-weight:900}
-.leg .g{font-size:11px;color:var(--muted);font-weight:800}
+.leg .g{font-size:calc(12.5px * var(--tx));color:var(--muted);font-weight:800}
 .leg.ktx .g{color:#123A7A}
 
 .editlist{margin:10px 0 0;padding:0;list-style:none}
-.editlist li{font-size:13.5px;color:var(--ink2);padding:5px 0 5px 17px;position:relative}
+.editlist li{font-size:calc(15.5px * var(--tx));color:var(--ink2);padding:5px 0 5px 17px;position:relative}
 .editlist li::before{content:"";position:absolute;left:0;top:13px;width:7px;height:7px;border-radius:50%;background:var(--mint)}
-.ph{font-size:13.5px;color:var(--muted);font-style:italic;line-height:1.7}
+.ph{font-size:calc(15px * var(--tx));color:var(--muted);font-style:italic;line-height:1.7}
 .rec{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 28px;box-shadow:var(--shadow-sm)}
 .rec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 /* AI 프로필 아바타 (13 Relish · 14 Gemini · 15 GPT) */
@@ -224,9 +245,9 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--sky),var(--mint)
 .ava.gem svg{width:70%;height:70%}
 .ava.gpt svg{width:54%;height:54%}
 .rv>.ava{margin-right:13px;margin-bottom:4px}
-.rec blockquote{margin:0;font-size:clamp(15.5px,1.6vw,18.5px);line-height:1.85;color:var(--ink2);
+.rec blockquote{margin:0;font-size:calc(clamp(17px,1.7vw,20px) * var(--tx));line-height:1.85;color:var(--ink2);
   border-left:3px solid var(--mint);padding-left:18px}
-footer{padding:56px 0 76px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.9}
+footer{padding:56px 0 76px;border-top:1px solid var(--line);color:var(--muted);font-size:calc(13.5px * var(--tx));line-height:1.9}
 footer b{color:var(--ink2)}
 
 /* ===== 부드러운 추종(smooth damping) — transform·opacity 위주, 크기는 상대 단위 ===== */
@@ -265,18 +286,18 @@ html.foldguard-on .foldguard{opacity:1;pointer-events:auto}
   0%,14%{transform:translate(-50%,-50%) rotate(0)}
   46%,72%{transform:translate(-50%,-50%) rotate(90deg)}
   96%,100%{transform:translate(-50%,-50%) rotate(0)}}
-.fg-title{display:block;font-size:clamp(20px,5.6vw,26px);font-weight:900;letter-spacing:-.03em;color:var(--ink)}
-.fg-sub{margin-top:10px;font-size:clamp(13px,3.6vw,14.5px);color:var(--muted);font-weight:600;line-height:1.7}
-.fg-hint{margin-top:16px;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--sky)}
+.fg-title{display:block;font-size:calc(clamp(22px,6vw,28px) * var(--tx));font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+.fg-sub{margin-top:10px;font-size:calc(clamp(14.5px,3.8vw,16px) * var(--tx));color:var(--muted);font-weight:600;line-height:1.7}
+.fg-hint{margin-top:16px;font-size:calc(13px * var(--tx));font-weight:800;letter-spacing:.04em;color:var(--sky)}
 .fg-list{margin:16px auto 0;max-width:352px;text-align:left;display:grid;gap:6px}
-.fg-list li{font-size:12.5px;font-weight:700;color:var(--ink2);padding-left:16px;position:relative}
+.fg-list li{font-size:calc(14px * var(--tx));font-weight:700;color:var(--ink2);padding-left:16px;position:relative}
 .fg-list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--mint)}
 .fg-list[hidden],.fg-skip[hidden]{display:none}
-.fg-skip{margin-top:18px;padding:10px 2px;border:0;background:none;font:inherit;font-size:12.5px;
+.fg-skip{margin-top:18px;padding:10px 2px;border:0;background:none;font:inherit;font-size:calc(14px * var(--tx));
   font-weight:800;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .fg-skip:active{opacity:.55}
 .foldguard[data-state="other"] .fg-stage{display:none}
-.foldguard[data-state="other"] .fg-title{font-size:clamp(17px,4.6vw,22px);line-height:1.35}
+.foldguard[data-state="other"] .fg-title{font-size:calc(clamp(19px,4.8vw,24px) * var(--tx));line-height:1.35}
 /* 기기별 커스텀 애니메이션 — 각 애니메이션 문서를 iframe srcdoc으로 통째로 넣어 CSS/키프레임을 완전히 격리한다 */
 .foldguard[data-anim] .fg-in{display:none}
 .fg-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#FBFAF7}
@@ -303,45 +324,45 @@ html.foldguard-on .foldguard{opacity:1;pointer-events:auto}
 /* 갤럭시 S10 5G 등 바형 폰(약 360~430px) — 텍스트·카드·지도가 잘리지 않도록 상대 단위로 줄인다 */
 @media (max-width:480px){
   .wrap{padding:0 18px}
-  h1{font-size:clamp(31px,8.6vw,44px)}
-  .hero-sub{font-size:15px;margin-top:16px}
+  h1{font-size:calc(clamp(33px,8.8vw,46px) * var(--tx))}
+  .hero-sub{font-size:calc(16.5px * var(--tx));margin-top:16px}
   .hero-stats{gap:8px;margin-top:24px}
   .stat{flex:0 0 calc(50% - 4px);min-width:0;padding:11px 13px;border-radius:14px}
-  .stat b{font-size:19px}
+  .stat b{font-size:calc(21px * var(--tx))}
   .scrollcue{display:none}
-  .kicker{font-size:11.5px;letter-spacing:.1em}
-  .quote{font-size:18px;padding-left:15px;margin-top:22px}
+  .kicker{font-size:calc(13px * var(--tx));letter-spacing:.1em}
+  .quote{font-size:calc(19.5px * var(--tx));padding-left:15px;margin-top:22px}
   .jmap{height:42svh;padding:8px 0}
   .mapstage{border-radius:18px}
   .scard{min-height:38vh;gap:10px}
-  .scard h3{font-size:clamp(21px,6.2vw,27px)}
-  .scard p{font-size:14.5px}
-  .scard .meta span{font-size:11px;padding:5px 9px}
+  .scard h3{font-size:calc(clamp(23px,6.4vw,29px) * var(--tx))}
+  .scard p{font-size:calc(16.5px * var(--tx))}
+  .scard .meta span{font-size:calc(13px * var(--tx));padding:5px 9px}
   .mapstage .hud{left:8px;top:8px;right:8px;gap:6px}
   .hudcard{padding:7px 10px;border-radius:12px;max-width:64%;min-width:0}
-  .hudcard .t{font-size:9.5px;letter-spacing:.06em}
-  .hudcard .v{font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}
-  .hudcard .s{font-size:10px}
-  .trainbadge{font-size:10.5px;padding:4px 8px;gap:5px}
+  .hudcard .t{font-size:calc(11px * var(--tx));letter-spacing:.06em}
+  .hudcard .v{font-size:calc(15.5px * var(--tx));line-height:1.3;overflow-wrap:anywhere}
+  .hudcard .s{font-size:calc(11.5px * var(--tx))}
+  .trainbadge{font-size:calc(12px * var(--tx));padding:4px 8px;gap:5px}
   .mapctl{right:8px;bottom:8px;gap:6px}
-  .mapctl button{font-size:11px;padding:7px 10px}
-  .bub{font-size:11px;padding:5px 8px}
-  .tbl{font-size:13px}
-  .tbl th{font-size:10.5px;padding:8px 6px;letter-spacing:.03em}
+  .mapctl button{font-size:calc(12.5px * var(--tx));padding:7px 11px}
+  .bub{font-size:calc(13px * var(--tx));padding:6px 9px}
+  .tbl{font-size:calc(14.5px * var(--tx))}
+  .tbl th{font-size:calc(12px * var(--tx));padding:8px 6px;letter-spacing:.03em}
   .tbl td{padding:10px 6px}
   .tblwrap{padding:4px}
-  .leg{grid-template-columns:42px 1fr auto;gap:6px;font-size:11.5px}
-  .leg .g{font-size:10px}
+  .leg{grid-template-columns:45px 1fr auto;gap:6px;font-size:calc(13px * var(--tx))}
+  .leg .g{font-size:calc(11.5px * var(--tx))}
   .rec{padding:20px 18px}
-  .chip{font-size:11px;padding:4px 9px}
+  .chip{font-size:calc(12.5px * var(--tx));padding:4px 9px}
   .ava{width:clamp(38px,10vw,44px);height:clamp(38px,10vw,44px)}
-  footer{font-size:12px}
+  footer{font-size:calc(13px * var(--tx))}
 }
 /* 접힌 폴드 커버·아주 좁은 화면 */
 @media (max-width:370px){
   .wrap{padding:0 14px}
   .hudcard .s{display:none}
-  .mapctl button{padding:6px 9px;font-size:10.5px}
+  .mapctl button{padding:6px 10px;font-size:calc(12px * var(--tx))}
 }
 /* 펼친 폴드(4:3 · 10:9) 세로 — 넓어진 만큼 지도·카드를 조금 키운다 */
 @media (min-width:520px) and (max-width:900px) and (orientation:portrait){
@@ -2023,12 +2044,15 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
 <svg class="sprite" aria-hidden="true" focusable="false"><defs><symbol id="tr-ktx" viewBox="0 0 48 18"><path d="M2,8.6 C2,5.0 4.6,3.0 8.2,3.0 H28.5 C36.5,3.0 42.5,6.2 46.0,13.2 L46.0,14.8 H8.2 C4.6,14.8 2,12.8 2,9.2 Z" fill="#DCE3EA" stroke="#2A3A4A" stroke-width=".8"/><path d="M28.5,3.0 C36.5,3.0 42.5,6.2 46.0,13.2 L46.0,14.8 H28.5 Z" fill="#1B4FA0" opacity=".92"/><rect x="5.5" y="5.8" width="21.5" height="2.5" rx="1.25" fill="#1B4FA0"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#8E9BA8" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-ktxs" viewBox="0 0 48 18"><path d="M2,8.4 C2,4.6 4.6,2.8 8.2,2.8 H27.5 C36.8,2.8 43.0,6.4 46.2,13.4 L46.2,14.8 H8.2 C4.6,14.8 2,12.9 2,9.2 Z" fill="#F7FAFD" stroke="#2A3A4A" stroke-width=".8"/><path d="M27.5,2.8 C36.8,2.8 43.0,6.4 46.2,13.4 L46.2,14.8 H27.5 Z" fill="#123A7A" opacity=".92"/><rect x="5.5" y="5.8" width="20.5" height="2.5" rx="1.25" fill="#123A7A"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#123A7A" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-ktxe" viewBox="0 0 48 18"><path d="M2,8.6 C2,5.0 4.6,3.0 8.2,3.0 H28.5 C36.5,3.0 42.5,6.2 46.0,13.2 L46.0,14.8 H8.2 C4.6,14.8 2,12.8 2,9.2 Z" fill="#F7FAFD" stroke="#2A3A4A" stroke-width=".8"/><path d="M28.5,3.0 C36.5,3.0 42.5,6.2 46.0,13.2 L46.0,14.8 H28.5 Z" fill="#14B8A6" opacity=".92"/><rect x="5.5" y="5.8" width="21.5" height="2.5" rx="1.25" fill="#14B8A6"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#111827" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-itxn" viewBox="0 0 48 18"><path d="M2,5.4 C2,4.0 3.2,3.0 4.8,3.0 H39.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H4.8 C3.2,14.8 2,13.8 2,12.4 Z" fill="#C8102E" stroke="#2A3A4A" stroke-width=".8"/><path d="M39.0,3.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H39.0 Z" fill="#2B2F36" opacity=".92"/><rect x="5.5" y="5.8" width="31.0" height="2.5" rx="1.25" fill="#2B2F36"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#E8E2DA" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-itxm" viewBox="0 0 48 18"><path d="M2,5.4 C2,4.0 3.2,3.0 4.8,3.0 H39.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H4.8 C3.2,14.8 2,13.8 2,12.4 Z" fill="#1F2A5A" stroke="#2A3A4A" stroke-width=".8"/><path d="M39.0,3.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H39.0 Z" fill="#B7E04B" opacity=".92"/><rect x="5.5" y="5.8" width="31.0" height="2.5" rx="1.25" fill="#B7E04B"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#3B4C8A" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-itxc" viewBox="0 0 48 18"><path d="M2,5.4 C2,4.0 3.2,3.0 4.8,3.0 H39.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H4.8 C3.2,14.8 2,13.8 2,12.4 Z" fill="#DCE3EA" stroke="#2A3A4A" stroke-width=".8"/><path d="M39.0,3.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H39.0 Z" fill="#7ED321" opacity=".92"/><rect x="5.5" y="5.8" width="31.0" height="2.5" rx="1.25" fill="#7ED321"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#9AA8B6" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-nuri" viewBox="0 0 48 18"><path d="M2,5.4 C2,4.0 3.2,3.0 4.8,3.0 H39.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H4.8 C3.2,14.8 2,13.8 2,12.4 Z" fill="#FFFFFF" stroke="#2A3A4A" stroke-width=".8"/><path d="M39.0,3.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H39.0 Z" fill="#1B4FA0" opacity=".92"/><rect x="5.5" y="5.8" width="31.0" height="2.5" rx="1.25" fill="#1B4FA0"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#D7263D" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol><symbol id="tr-mug" viewBox="0 0 48 18"><path d="M2,5.4 C2,4.0 3.2,3.0 4.8,3.0 H39.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H4.8 C3.2,14.8 2,13.8 2,12.4 Z" fill="#DCE3EA" stroke="#2A3A4A" stroke-width=".8"/><path d="M39.0,3.0 C43.4,3.0 46.0,5.0 46.0,8.2 V14.8 H39.0 Z" fill="#1B4FA0" opacity=".92"/><rect x="5.5" y="5.8" width="31.0" height="2.5" rx="1.25" fill="#1B4FA0"/><rect x="4" y="10.0" width="35" height="2.0" rx="1" fill="#C8102E" opacity=".95"/><circle cx="42.8" cy="11.0" r="1.15" fill="#FFF2B0"/><circle cx="10.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="32.5" cy="15.4" r="2.1" fill="#2A3A4A"/><circle cx="10.5" cy="15.4" r=".9" fill="#C9D4DE"/><circle cx="32.5" cy="15.4" r=".9" fill="#C9D4DE"/></symbol></defs></svg>
 
 <nav id="nav"><div class="wrap">
-  <div class="brand"><i></i>레일플러스 30역 · 중간 보고</div>
+  <div class="brand"><i></i><span>레일플러스 30역</span><span class="brand-sub"> · 중간 보고</span></div>
   <div class="navlinks">
     <a href="#overview">개요</a><a href="#why">의의</a><a href="#naeilro">내일로권</a><a href="#route1">루트 1·2</a>
     <a href="#route3">4일 루트</a><a href="#route4">6일 루트</a><a href="#gear">준비물</a>
     <a href="#risk">리스크</a><a href="#budget">비용</a><a href="#end">끝</a>
   </div>
+  <button class="bigtext" id="bigtextToggle" type="button" role="switch" aria-checked="false" aria-label="큰 글씨 모드">
+    <span class="bt-label">큰 글씨</span><span class="bt-switch" aria-hidden="true"><i></i></span>
+  </button>
   <div id="progress"></div>
 </div></nav>
 
@@ -2079,7 +2103,7 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
   </div>
 
   <div class="rv" style="margin-top:34px">
-    <h3 style="font-size:clamp(22px,2.4vw,28px)">어머니가 보시는 다섯 가지</h3>
+    <h3 style="font-size:calc(clamp(24px,2.5vw,30px) * var(--tx))">어머니가 보시는 다섯 가지</h3>
     <div class="grid g5" style="margin-top:14px">
       <div class="card"><div class="num">준비성</div><p>시각표 1,082편·30개 역 영업시간·역내 도보 전수 검증, 36회 탑승 전 구간 확정.</p></div>
       <div class="card"><div class="num">자력 이동</div><p>픽업 없이도 가능해요! 첫차·시내버스 중심, 새벽 한 번만 택시 6,400원.</p></div>
@@ -2145,10 +2169,10 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
       4일 안과 같은 방식으로 열차를 따라갑니다.</p></div>
 
   <div class="grid g4 rv" style="margin-top:26px">
-    <div class="card"><div class="big">33<span style="font-size:15px">회</span></div><p style="font-size:13px">탑승 · 32회 환승</p></div>
-    <div class="card"><div class="big">429,930<span style="font-size:14px">원</span></div><p style="font-size:13px"><b>총 예상 비용</b> · 기차비 110,000원<br><span class="mut">패스 80,000 + KTX 30,000</span></p></div>
-    <div class="card"><div class="big">234<span style="font-size:15px">분</span></div><p style="font-size:13px">최장 대기 (2일차 포항)</p></div>
-    <div class="card"><div class="big">21:24</div><p style="font-size:13px">마지막 날 서울 도착</p></div>
+    <div class="card"><div class="big">33<span style="font-size:calc(17px * var(--tx))">회</span></div><p style="font-size:calc(15.5px * var(--tx))">탑승 · 32회 환승</p></div>
+    <div class="card"><div class="big">429,930<span style="font-size:calc(16px * var(--tx))">원</span></div><p style="font-size:calc(15.5px * var(--tx))"><b>총 예상 비용</b> · 기차비 110,000원<br><span class="mut">패스 80,000 + KTX 30,000</span></p></div>
+    <div class="card"><div class="big">234<span style="font-size:calc(17px * var(--tx))">분</span></div><p style="font-size:calc(15.5px * var(--tx))">최장 대기 (2일차 포항)</p></div>
+    <div class="card"><div class="big">21:24</div><p style="font-size:calc(15.5px * var(--tx))">마지막 날 서울 도착</p></div>
   </div>
 </div>
 
@@ -2288,10 +2312,10 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
       사흘 모두 밤 10시를 넘겨 도착합니다. 총 예상 비용은 <b>471,980원</b>입니다. 지도는 정방향과 같은 규칙으로 움직입니다.</p></div>
 
   <div class="grid g4 rv" style="margin-top:26px">
-    <div class="card"><div class="big">33<span style="font-size:15px">회</span></div><p style="font-size:13px">탑승 · 32회 환승</p></div>
-    <div class="card"><div class="big">471,980<span style="font-size:14px">원</span></div><p style="font-size:13px"><b>총 예상 비용</b> · 기차비 110,000원<br><span class="mut">패스 80,000 + KTX 30,000</span></p></div>
-    <div class="card"><div class="big">214<span style="font-size:15px">분</span></div><p style="font-size:13px">최장 대기 (2일차 마산)</p></div>
-    <div class="card"><div class="big">21:47</div><p style="font-size:13px">마지막 날 서울 도착</p></div>
+    <div class="card"><div class="big">33<span style="font-size:calc(17px * var(--tx))">회</span></div><p style="font-size:calc(15.5px * var(--tx))">탑승 · 32회 환승</p></div>
+    <div class="card"><div class="big">471,980<span style="font-size:calc(16px * var(--tx))">원</span></div><p style="font-size:calc(15.5px * var(--tx))"><b>총 예상 비용</b> · 기차비 110,000원<br><span class="mut">패스 80,000 + KTX 30,000</span></p></div>
+    <div class="card"><div class="big">214<span style="font-size:calc(17px * var(--tx))">분</span></div><p style="font-size:calc(15.5px * var(--tx))">최장 대기 (2일차 마산)</p></div>
+    <div class="card"><div class="big">21:47</div><p style="font-size:calc(15.5px * var(--tx))">마지막 날 서울 도착</p></div>
   </div>
 </div>
 
@@ -2535,10 +2559,10 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
 
   <div class="wrap" style="padding-bottom:clamp(56px,7vw,96px)">
     <div class="grid g4 rv">
-      <div class="card"><div class="big">36<span style="font-size:15px">회</span></div><p style="font-size:13px">탑승 (35회 환승)</p></div>
-      <div class="card"><div class="big">378,790<span style="font-size:14px">원</span></div><p style="font-size:13px"><b>총 예상 비용</b> · 기차비 166,900원<br><span class="mut">패스 80,000 + KTX 86,900</span></p></div>
-      <div class="card"><div class="big">81<span style="font-size:15px">분</span></div><p style="font-size:13px">최장 대기 (3일차 포항)</p></div>
-      <div class="card"><div class="big">20:56</div><p style="font-size:13px">마지막 날 청량리 도착</p></div>
+      <div class="card"><div class="big">36<span style="font-size:calc(17px * var(--tx))">회</span></div><p style="font-size:calc(15.5px * var(--tx))">탑승 (35회 환승)</p></div>
+      <div class="card"><div class="big">378,790<span style="font-size:calc(16px * var(--tx))">원</span></div><p style="font-size:calc(15.5px * var(--tx))"><b>총 예상 비용</b> · 기차비 166,900원<br><span class="mut">패스 80,000 + KTX 86,900</span></p></div>
+      <div class="card"><div class="big">81<span style="font-size:calc(17px * var(--tx))">분</span></div><p style="font-size:calc(15.5px * var(--tx))">최장 대기 (3일차 포항)</p></div>
+      <div class="card"><div class="big">20:56</div><p style="font-size:calc(15.5px * var(--tx))">마지막 날 청량리 도착</p></div>
     </div>
 
     <div class="daygrid rv">
@@ -2549,7 +2573,7 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
     </div>
 
     <div class="rv" style="margin-top:40px">
-      <h3 style="font-size:clamp(22px,2.4vw,28px)">식사 — 43~81분 환승 창에 세 끼</h3>
+      <h3 style="font-size:calc(clamp(24px,2.5vw,30px) * var(--tx))">식사 — 43~81분 환승 창에 세 끼</h3>
       <div class="tblwrap"><table class="tbl">
         <thead><tr><th>날</th><th>아침</th><th>점심</th><th>저녁</th></tr></thead>
         <tbody>
@@ -2559,7 +2583,7 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
           <tr><td><b>D4</b></td><td>열차 안 (05:16 출발)</td><td>서울역 11:19 · 43분</td><td>제천 18:26 · 59분</td></tr>
         </tbody>
       </table></div>
-      <p style="font-size:13px;color:var(--muted);margin-top:10px">간식은 포항 81분·여수 32분 같은 긴 창에. 진주 19:00 마감처럼 영업시간이 짧은 역은 도착 즉시 구매로 잡아 두었습니다.</p>
+      <p style="font-size:calc(15px * var(--tx));color:var(--muted);margin-top:10px">간식은 포항 81분·여수 32분 같은 긴 창에. 진주 19:00 마감처럼 영업시간이 짧은 역은 도착 즉시 구매로 잡아 두었습니다.</p>
     </div>
   </div>
 </section>
@@ -2576,10 +2600,10 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
       지도에서는 하루에 도는 범위가 앞의 세 안보다 훨씬 좁게 보입니다.</p></div>
 
   <div class="grid g4 rv" style="margin-top:26px">
-    <div class="card"><div class="big">39<span style="font-size:15px">회</span></div><p style="font-size:13px">탑승 · 38회 환승</p></div>
-    <div class="card"><div class="big">383,130<span style="font-size:14px">원</span></div><p style="font-size:13px"><b>총 예상 비용</b> · 기차비 118,400원<br><span class="mut">패스 80,000 + KTX 38,400</span></p></div>
-    <div class="card"><div class="big">204<span style="font-size:15px">분</span></div><p style="font-size:13px">최장 대기 (4일차 동대구)</p></div>
-    <div class="card"><div class="big">20:56</div><p style="font-size:13px">마지막 날 청량리 도착</p></div>
+    <div class="card"><div class="big">39<span style="font-size:calc(17px * var(--tx))">회</span></div><p style="font-size:calc(15.5px * var(--tx))">탑승 · 38회 환승</p></div>
+    <div class="card"><div class="big">383,130<span style="font-size:calc(16px * var(--tx))">원</span></div><p style="font-size:calc(15.5px * var(--tx))"><b>총 예상 비용</b> · 기차비 118,400원<br><span class="mut">패스 80,000 + KTX 38,400</span></p></div>
+    <div class="card"><div class="big">204<span style="font-size:calc(17px * var(--tx))">분</span></div><p style="font-size:calc(15.5px * var(--tx))">최장 대기 (4일차 동대구)</p></div>
+    <div class="card"><div class="big">20:56</div><p style="font-size:calc(15.5px * var(--tx))">마지막 날 청량리 도착</p></div>
   </div>
 </div>
 
@@ -2709,10 +2733,10 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
 
   <div class="grid g2 rv" style="margin-top:18px">
     <div class="card"><h3>90분 넘는 대기 6번 — 이유가 있습니다</h3>
-      <p style="font-size:14px">동대구 <b>204분</b>(동대구→영주 직통이 17:46 하루 한 편) · 광주송정 182분 · 마산 160분 ·
+      <p style="font-size:calc(16px * var(--tx))">동대구 <b>204분</b>(동대구→영주 직통이 17:46 하루 한 편) · 광주송정 182분 · 마산 160분 ·
         청량리 150분 · 원주 118분 · 순천 93분. 배차가 하루 1~3편인 구간이라 열차를 바꿔도 줄지 않습니다.</p></div>
     <div class="card"><h3>주말이 끼고, 새벽이 사흘</h3>
-      <p style="font-size:14px">6일이면 토·일이 들어갑니다. 1일차를 월요일 출발로 잡으면 평일 전용 열차(1804) 문제는 풀리지만
+      <p style="font-size:calc(16px * var(--tx))">6일이면 토·일이 들어갑니다. 1일차를 월요일 출발로 잡으면 평일 전용 열차(1804) 문제는 풀리지만
         주말 시각표는 예매 때 다시 확인해야 합니다. 부산역 05:02 출발이 사흘이라 <b>4시 기상 + 택시</b>가 반복됩니다.</p></div>
   </div>
 </div></section>
@@ -2808,14 +2832,14 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
     <p class="lede">말로만 “괜찮아요”가 아니라, 상황별로 할 일을 정해 두고 실제로 모의 테스트를 했습니다.</p></div>
 
   <div class="rv" style="margin-top:30px">
-    <h3 style="font-size:clamp(20px,2.2vw,25px)">먼저 검증한 숫자</h3>
-    <p class="lede" style="margin-top:8px;font-size:15px">대처보다 앞서, 애초에 흔들리지 않게 만든 계산입니다.</p>
+    <h3 style="font-size:calc(clamp(22px,2.3vw,27px) * var(--tx))">먼저 검증한 숫자</h3>
+    <p class="lede" style="margin-top:8px;font-size:calc(17px * var(--tx))">대처보다 앞서, 애초에 흔들리지 않게 만든 계산입니다.</p>
   </div>
   <div class="grid g4 rv" style="margin-top:16px">
-    <div class="card"><div class="big" style="color:var(--sky)">1,082편</div><p style="font-size:13.5px">코레일 공식 시간표를 열차번호·정차역·시각 단위로 전수 대조.</p></div>
-    <div class="card"><div class="big" style="color:var(--mint)">30개 역</div><p style="font-size:13.5px">가장 먼 승강장 끝 → 판매 편의점 도보를 역마다 계산(편도 2.8~4.8분).</p></div>
-    <div class="card"><div class="big" style="color:var(--amber)">30곳</div><p style="font-size:13.5px">역별 판매 편의점 영업시간을 전부 대조, 도착 시각에 살 수 있는지 확인(위반 0건).</p></div>
-    <div class="card"><div class="big" style="color:var(--violet)">5분</div><p style="font-size:13.5px">가장 빠듯한 환승 여유. 90분 넘는 대기는 0회로 다시 조정했습니다.</p></div>
+    <div class="card"><div class="big" style="color:var(--sky)">1,082편</div><p style="font-size:calc(15.5px * var(--tx))">코레일 공식 시간표를 열차번호·정차역·시각 단위로 전수 대조.</p></div>
+    <div class="card"><div class="big" style="color:var(--mint)">30개 역</div><p style="font-size:calc(15.5px * var(--tx))">가장 먼 승강장 끝 → 판매 편의점 도보를 역마다 계산(편도 2.8~4.8분).</p></div>
+    <div class="card"><div class="big" style="color:var(--amber)">30곳</div><p style="font-size:calc(15.5px * var(--tx))">역별 판매 편의점 영업시간을 전부 대조, 도착 시각에 살 수 있는지 확인(위반 0건).</p></div>
+    <div class="card"><div class="big" style="color:var(--violet)">5분</div><p style="font-size:calc(15.5px * var(--tx))">가장 빠듯한 환승 여유. 90분 넘는 대기는 0회로 다시 조정했습니다.</p></div>
   </div>
 
   <div class="grid g2 rv" style="margin-top:26px">
@@ -2834,7 +2858,7 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
   </div>
 
   <div class="rv" style="margin-top:38px">
-    <h3 style="font-size:clamp(22px,2.4vw,28px)">자력 이동 — 픽업 없이도 가능해요!</h3>
+    <h3 style="font-size:calc(clamp(24px,2.5vw,30px) * var(--tx))">자력 이동 — 픽업 없이도 가능해요!</h3>
     <p class="lede" style="margin-top:8px">집·친척집에서 역까지 전부 대중교통으로 갑니다. 새벽 첫차 한 번만 택시를 씁니다.</p>
   </div>
   <div class="grid g2 rv" style="margin-top:16px">
@@ -2853,9 +2877,9 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
   </div>
 
   <div class="rv" style="margin-top:22px;display:flex;align-items:center;gap:22px;background:#0E1F2E;border-radius:20px;padding:24px 28px;color:#fff">
-    <div style="font-size:clamp(36px,4.6vw,56px);font-weight:900;letter-spacing:-.04em;color:#7DE3BC">120점</div>
-    <div><b style="font-size:16.5px">돌발상황 모의 테스트 합격</b>
-      <p style="color:#C6D6E6;font-size:14px;margin-top:4px">연착·품절·배터리·연락 네 가지를 실제로 물어보는 테스트에서 120점. 위 네 답이 그대로 나왔습니다.</p></div>
+    <div style="font-size:calc(clamp(38px,4.8vw,58px) * var(--tx));font-weight:900;letter-spacing:-.04em;color:#7DE3BC">120점</div>
+    <div><b style="font-size:calc(18px * var(--tx))">돌발상황 모의 테스트 합격</b>
+      <p style="color:#C6D6E6;font-size:calc(15.5px * var(--tx));margin-top:4px">연착·품절·배터리·연락 네 가지를 실제로 물어보는 테스트에서 120점. 위 네 답이 그대로 나왔습니다.</p></div>
   </div>
 </div></section>
 
@@ -3020,7 +3044,7 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
 <section id="end" class="pad" style="padding-bottom:clamp(80px,10vw,140px)"><div class="wrap">
   <div class="rv" style="text-align:center;max-width:760px;margin:0 auto">
     <span class="kicker" style="justify-content:center">16 · 마무리</span>
-    <h2 class="sec" style="font-size:clamp(30px,4.4vw,54px);margin-top:16px">여기까지 준비했습니다.<br>질문 있으시면 해주세요!</h2>
+    <h2 class="sec" style="font-size:calc(clamp(32px,4.6vw,56px) * var(--tx));margin-top:16px">여기까지 준비했습니다.<br>질문 있으시면 해주세요!</h2>
     <p class="lede" style="margin:18px auto 0">30개 역, 3박 4일, 혼자. 시간표·예산·안전·연락까지 다 적어 두었으니
       읽어 보시고 <b>어느 안으로 갈지</b>와 궁금한 점을 편하게 말씀해 주세요.</p>
   </div>
@@ -3044,8 +3068,8 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
   </div>
 
   <div class="rv" style="margin-top:30px;text-align:center">
-    <p style="font-size:clamp(17px,1.9vw,22px);font-weight:900;letter-spacing:-.02em">“궁금한 점은 무엇이든 편하게 물어봐 주세요.”</p>
-    <p style="font-size:13px;color:var(--muted);margin-top:10px">2026년 12월 16일 · 최선우</p>
+    <p style="font-size:calc(clamp(18.5px,2vw,24px) * var(--tx));font-weight:900;letter-spacing:-.02em">“궁금한 점은 무엇이든 편하게 물어봐 주세요.”</p>
+    <p style="font-size:calc(14px * var(--tx));color:var(--muted);margin-top:10px">2026년 12월 16일 · 최선우</p>
   </div>
 </div></section>
 
@@ -3061,6 +3085,17 @@ svg text{font-family:inherit;text-rendering:geometricPrecision}
 /* ===== 공통 ===== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+/* ===== 큰 글씨 모드 — 상단 토글, localStorage에 기억 ===== */
+const BIGTEXT_KEY='railplus.bigtext';
+let bigtextOn=false; try{ bigtextOn=localStorage.getItem(BIGTEXT_KEY)==='1'; }catch(e){}
+const bigtextBtn=$('#bigtextToggle');
+function applyBigtext(on){
+  bigtextOn=!!on;
+  document.documentElement.setAttribute('data-bigtext',bigtextOn?'1':'0');
+  if(bigtextBtn) bigtextBtn.setAttribute('aria-checked',bigtextOn?'true':'false');
+}
+applyBigtext(bigtextOn);
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1,rootMargin:'0px 0px -6% 0px'});
 $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(Math.min(i%5,4)*0.06)+'s';io.observe(el)});
@@ -3154,7 +3189,7 @@ class ScrollyMap{
     /* 글자·역 점·글로우는 viewBox 폭 w 기준이되, 가로가 넓은 화면에서는 지도 대비 커지지 않게 기준 폭(cw)의 2.5배로 상한을 둔다.
        (데스크톱·좁은 화면은 w<=2.5*cw 그대로 → 기존 크기 유지, 폴드 가로·태블릿처럼 넓은 지도에서 글자·점이 서로 겹치지 않음) */
     const u=Math.min(w,cw*2.5);
-    this.svg.style.setProperty('--lblfs',(u/49).toFixed(2)+'px');
+    this.svg.style.setProperty('--lblfs',(u/40).toFixed(2)+'px');
     this.svg.style.setProperty('--dotr',(u/100).toFixed(2)+'px');
     this.svg.style.setProperty('--glowr',(u/49).toFixed(2)+'px');
   }
@@ -3274,8 +3309,8 @@ class ScrollyMap{
       pt.x=+dot.getAttribute('cx'); pt.y=+dot.getAttribute('cy');
       const sc=pt.matrixTransform(ctm);
       let x=sc.x-r.left+(+el.dataset.dx), y=sc.y-r.top+(+el.dataset.dy);
-      x=clamp(x,r.width*.17,r.width*.83);
       const bw=el.offsetWidth||90, bh=el.offsetHeight||30;
+      x=clamp(x,Math.max(r.width*.17,bw/2+4),Math.min(r.width*.83,r.width-bw/2-4));
       const bx0=r.left+x-bw/2, bx1=r.left+x+bw/2;
       /* 말풍선 좌우 범위와 실제로 겹치는 HUD 카드·하단 버튼만 피한다(가운데 빈틈은 통과) */
       let topLim=0;
@@ -3332,6 +3367,11 @@ class ScrollyMap{
 }
 
 const MAPS=$$('.mapstage').map(st=>new ScrollyMap(st));
+if(bigtextBtn) bigtextBtn.addEventListener('click',()=>{
+  applyBigtext(!bigtextOn);
+  try{ localStorage.setItem(BIGTEXT_KEY,bigtextOn?'1':'0'); }catch(e){}
+  relayout();   /* 글자 크기 변경 뒤 카메라·말풍선·카드 인덱스를 다시 계산 */
+});
 
 let ticking=false;
 function onScroll(){
