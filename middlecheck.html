@@ -3093,6 +3093,7 @@ function todFor(t){const p=t.split(':'); const v=(+p[0])*60+(+p[1]); if(v<420||v
    --------------------------------------------------------------------------- */
 const TAU_CAM=150;   /* ms — 카메라 좌표·줌이 목표에 다가가는 시간 상수 */
 const TAU_PATH=105;  /* ms — 경로 진행률·열차 마커 */
+const REF_ASPECT=0.63; /* 장면 카메라가 설계된 기준 비율(가로/세로) — build.py의 ASPECT와 동일 */
 const easeTo=(cur,tgt,tau,dt)=>tgt+(cur-tgt)*Math.exp(-dt/Math.max(1,tau));
 const near=(a,b,eps)=>Math.abs(a-b)<=eps;
 
@@ -3111,14 +3112,16 @@ class ScrollyMap{
     this.trainUse=$('use',this.marker);
     this.trwrap=$('.trwrap',this.marker);
     this.bubHost=$('.bubbles',stage);
+    this.hud=$('.hud',stage); this.ctl=$('.mapctl',stage);
     this.hudFrom=$('.hud-from',stage); this.hudTime=$('.hud-time',stage);
     this.hudGrade=$('.hud-grade',stage); this.hudDot=$('.hud-dot',stage);
     this.bubG=-1; this.curLeg=-1; this.done=-1; this.markOn=false; this.markFlip=0;
     this.hudA=''; this.hudB=''; this.hudC=''; this.hudD='';
     this.mode='track'; this.pT=0; this.pNow=0;
     this.cam=Object.assign({},this.data.full); this.camT=Object.assign({},this.data.full);
+    this.vbW=this.cam.w; this.vbH=this.cam.w/REF_ASPECT;
     this.manual=false; this.idx=-1;
-    this.aspect=.63; this.measure();
+    this.aspect=REF_ASPECT; this.measure();
     const a=$('.btn-auto',stage), f=$('.btn-full',stage);
     a.addEventListener('click',()=>{this.manual=false;a.classList.add('on');f.classList.remove('on');this.update();});
     f.addEventListener('click',()=>{this.manual=true;f.classList.add('on');a.classList.remove('on');
@@ -3128,15 +3131,29 @@ class ScrollyMap{
   measure(){const r=this.stage.getBoundingClientRect(); if(r.width>8&&r.height>8) this.aspect=r.width/r.height;}
   visible(){const r=this.stage.getBoundingClientRect(); return r.bottom>-240&&r.top<innerHeight+240;}
   /* 화면 px / 지도 단위 — non-scaling-stroke에서는 dash 길이도 화면 px로 해석된다 */
-  pxPerUnit(){const r=this.svg.getBoundingClientRect(); return r.width>0?r.width/Math.max(1,this.cam.w):1;}
+  pxPerUnit(){const r=this.svg.getBoundingClientRect(); return r.width>0?r.width/Math.max(1,this.vbW||this.cam.w):1;}
+  /* 장면 카메라(cam: 기준 비율 REF_ASPECT 프레임)를 실제 화면 비율(aspect)에 '잘리지 않게' 맞춘다.
+     기준 프레임(refW × refH)의 중심점을 그대로 유지하고,
+       - 화면이 기준보다 넓으면(aspect >= 0.63): 세로 시야 refH를 유지하고 가로만 aspect/0.63 배로 넓힌다.
+       - 화면이 기준보다 좁으면(aspect < 0.63): 가로 시야 cam.w를 유지하고 세로를 cam.w/aspect로 늘린다.
+     => 어느 기기에서도 기준 프레임이 잘리지 않고(여백 포함) 화면 가운데에 들어온다. */
   applyCam(){
-    const h=this.cam.w/this.aspect;
-    this.svg.setAttribute('viewBox',`${this.cam.x.toFixed(1)} ${this.cam.y.toFixed(1)} ${this.cam.w.toFixed(1)} ${h.toFixed(1)}`);
-    const z=this.cam.w>360?'far':(this.cam.w>200?'mid':'close');
+    const cw=Math.max(1,this.cam.w), asp=(this.aspect>0.15?this.aspect:REF_ASPECT);
+    const refH=cw/REF_ASPECT;
+    const cx=this.cam.x+cw/2, cy=this.cam.y+refH/2;
+    let w,h;
+    if(asp>=REF_ASPECT){ h=refH; w=cw*(asp/REF_ASPECT); }
+    else { w=cw; h=cw/asp; }
+    const vx=cx-w/2, vy=cy-h/2;
+    this.vbW=w; this.vbH=h;
+    this.svg.setAttribute('viewBox',`${vx.toFixed(1)} ${vy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+    /* data-zoom은 기준 프레임 폭(cam.w)으로 판정 — 같은 장면은 기기와 무관하게 같은 줌 등급 */
+    const z=cw>360?'far':(cw>200?'mid':'close');
     if(this.svg.dataset.zoom!==z) this.svg.dataset.zoom=z;
-    this.svg.style.setProperty('--lblfs',(this.cam.w/49).toFixed(2)+'px');
-    this.svg.style.setProperty('--dotr',(this.cam.w/100).toFixed(2)+'px');
-    this.svg.style.setProperty('--glowr',(this.cam.w/49).toFixed(2)+'px');
+    /* 글자·역 점·글로우는 viewBox 폭 w 기준 → 화면 px 크기가 기기 폭에 비례해 일정(과대·과소 방지) */
+    this.svg.style.setProperty('--lblfs',(w/49).toFixed(2)+'px');
+    this.svg.style.setProperty('--dotr',(w/100).toFixed(2)+'px');
+    this.svg.style.setProperty('--glowr',(w/49).toFixed(2)+'px');
   }
   /* 개요에서는 전체 고스트만, 추적 중에는 지나온 구간=실선 / 현재 구간=진행만큼 / 미래 구간=완전 숨김.
      매 프레임 39개 구간을 모두 다시 칠하지 않고 '상태가 바뀐 구간'만 갱신한다(모바일 프레임 확보). */
@@ -3242,6 +3259,10 @@ class ScrollyMap{
   placeBubbles(){
     const kids=this.bubHost.children; if(!kids.length) return;
     const r=this.stage.getBoundingClientRect(), ctm=this.svg.getScreenCTM(); if(!ctm||r.width<8) return;
+    const hudR=this.hud?this.hud.getBoundingClientRect():null;
+    const ctlR=this.ctl?this.ctl.getBoundingClientRect():null;
+    const topLim=hudR?hudR.bottom-r.top:0;                    /* 상단 HUD 아래쪽 경계 */
+    const botLim=(ctlR?ctlR.top:r.bottom)-r.top;              /* 하단 자동 추적·전체 보기 버튼 위쪽 경계 */
     const pt=this.svg.createSVGPoint();
     for(let n=0;n<kids.length;n++){
       const el=kids[n];
@@ -3251,6 +3272,10 @@ class ScrollyMap{
       const sc=pt.matrixTransform(ctm);
       let x=sc.x-r.left+(+el.dataset.dx), y=sc.y-r.top+(+el.dataset.dy);
       x=clamp(x,r.width*.17,r.width*.83);
+      /* 말풍선의 y는 아래끝(화살표) — 상단 HUD 아래, 하단 버튼 위 안쪽으로 클램프해 가리지 않게 한다 */
+      const bh=el.offsetHeight||30;
+      const lo=topLim+8+bh, hi=botLim-10;
+      y=(lo<=hi)?clamp(y,lo,hi):clamp(y,bh+4,r.height-10);
       const tf=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%)`;
       if(el._tf!==tf){ el.style.transform=tf; el._tf=tf; }
       if(!el.classList.contains('on')) el.classList.add('on');
