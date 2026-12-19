@@ -3325,17 +3325,25 @@ class ScrollyMap{
       const lo=topLim+8+bh, hi=botLim-10;
       y=(lo<=hi)?clamp(y,lo,hi):clamp(y,bh+4,r.height-10);
       /* 글자를 키우면서 말풍선이 역명을 가리는 장면이 생겨, 겹치면 가장 가까운 빈 자리로 살짝 비켜 놓는다 */
-      const yMin=(lo<=hi)?lo:bh+4, yMax=(lo<=hi)?hi:r.height-10;
       const ovArea=(cx2,cy2)=>{ let a=0; const L=r.left+cx2-bw/2, R=r.left+cx2+bw/2, T=r.top+cy2-bh, B=r.top+cy2;
         for(const q of lblRects){ const ox=Math.min(R,q.right)-Math.max(L,q.left), oy=Math.min(B,q.bottom)-Math.max(T,q.top); if(ox>0&&oy>0) a+=ox*oy; } return a; };
       const s0=ovArea(x,y);
       if(s0>0){
-        let bx=x, by=y, bs=s0; const cands=[];
-        for(let dd=8; dd<=y-yMin+0.01; dd+=8) for(const dxo of [0,-14,14,-28,28,-42,42]) cands.push([dxo,-dd]);
-        for(let dd=8; dd<=yMax-y+0.01; dd+=8) for(const dxo of [0,-14,14,-28,28,-42,42]) cands.push([dxo,dd]);
-        cands.sort((a,b)=>(a[0]*a[0]+a[1]*a[1])-(b[0]*b[0]+b[1]*b[1]));
-        for(const cd of cands){ const nx=clamp(x+cd[0],xlo,xhi), ny=clamp(y+cd[1],yMin,yMax); const s=ovArea(nx,ny); if(s<bs){ bs=s; bx=nx; by=ny; if(s===0) break; } }
-        if(bs<s0){ x=bx; y=by; }
+        /* 후보마다 HUD·버튼 경계를 다시 계산한다 — 살짝 옆으로 비켜 HUD를 피하면 더 위로 올릴 수 있다 */
+        let zx=null, zy=null, zc=1e9, px=x, py=y, ps=s0;
+        for(const dxo of [0,7,-7,14,-14,21,-21,28,-28,35,-35,42,-42]){
+          const nx=clamp(x+dxo,xlo,xhi);
+          const bx0n=r.left+nx-bw/2, bx1n=r.left+nx+bw/2;
+          let tl=0; for(const cr of hudRects){ if(cr.right>bx0n&&cr.left<bx1n) tl=Math.max(tl,cr.bottom-r.top); }
+          const bl=(ctlR&&ctlR.right>bx0n&&ctlR.left<bx1n)?ctlR.top-r.top:r.height;
+          const loN=tl+8+bh, hiN=bl-10; if(loN>hiN) continue;
+          for(let ny=y; ny>=loN-0.01; ny-=8){
+            const s=ovArea(nx,ny), c=Math.abs(nx-x)+Math.abs(ny-y);
+            if(s===0){ if(c<zc){ zc=c; zx=nx; zy=ny; } break; }
+            if(s<ps){ ps=s; px=nx; py=ny; }
+          }
+        }
+        if(zx!==null){ x=zx; y=zy; } else if(ps<s0){ x=px; y=py; }
       }
       const tf=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%)`;
       if(el._tf!==tf){ el.style.transform=tf; el._tf=tf; }
