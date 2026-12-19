@@ -3150,10 +3150,12 @@ class ScrollyMap{
     /* data-zoom은 기준 프레임 폭(cam.w)으로 판정 — 같은 장면은 기기와 무관하게 같은 줌 등급 */
     const z=cw>360?'far':(cw>200?'mid':'close');
     if(this.svg.dataset.zoom!==z) this.svg.dataset.zoom=z;
-    /* 글자·역 점·글로우는 viewBox 폭 w 기준 → 화면 px 크기가 기기 폭에 비례해 일정(과대·과소 방지) */
-    this.svg.style.setProperty('--lblfs',(w/49).toFixed(2)+'px');
-    this.svg.style.setProperty('--dotr',(w/100).toFixed(2)+'px');
-    this.svg.style.setProperty('--glowr',(w/49).toFixed(2)+'px');
+    /* 글자·역 점·글로우는 viewBox 폭 w 기준이되, 가로가 넓은 화면에서는 지도 대비 커지지 않게 기준 폭(cw)의 2.5배로 상한을 둔다.
+       (데스크톱·좁은 화면은 w<=2.5*cw 그대로 → 기존 크기 유지, 폴드 가로·태블릿처럼 넓은 지도에서 글자·점이 서로 겹치지 않음) */
+    const u=Math.min(w,cw*2.5);
+    this.svg.style.setProperty('--lblfs',(u/49).toFixed(2)+'px');
+    this.svg.style.setProperty('--dotr',(u/100).toFixed(2)+'px');
+    this.svg.style.setProperty('--glowr',(u/49).toFixed(2)+'px');
   }
   /* 개요에서는 전체 고스트만, 추적 중에는 지나온 구간=실선 / 현재 구간=진행만큼 / 미래 구간=완전 숨김.
      매 프레임 39개 구간을 모두 다시 칠하지 않고 '상태가 바뀐 구간'만 갱신한다(모바일 프레임 확보). */
@@ -3191,11 +3193,11 @@ class ScrollyMap{
       this.mode='ov'; this.pT=0; this.pNow=0;
       this.camT=Object.assign({},this.data.full);
       this.stage.classList.add('ov');
-      this.curLeg=-1; this.done=-1;
+      this.curLeg=-1; this.done=-1; this.bubG=-1; this.bubHost.innerHTML='';
       this.paintPath(); this.syncDecor();
     } else {
       if(this.mode!=='ov') return;
-      this.mode='track'; this.pNow=0; this.curLeg=-1; this.done=-1;
+      this.mode='track'; this.pNow=0; this.curLeg=-1; this.done=-1; this.bubG=-1;
       this.stage.classList.remove('ov');
     }
   }
@@ -3251,6 +3253,8 @@ class ScrollyMap{
   }
   setBubbles(gi){
     if(this.bubG===gi) return; this.bubG=gi;
+    /* 전체 보기(개요)에서는 지난 장면의 말풍선을 남기지 않는다 */
+    if(this.mode==='ov'){ this.bubHost.innerHTML=''; return; }
     const list=this.data.bubbles[gi]||[];
     this.bubHost.innerHTML=list.map(b=>`<div class="bub" data-st="${b.s}" data-dx="${b.dx||0}" data-dy="${b.dy||-16}">${b.t}</div>`).join('');
     this.placeBubbles();
