@@ -3147,8 +3147,9 @@ class ScrollyMap{
     const vx=cx-w/2, vy=cy-h/2;
     this.vbW=w; this.vbH=h;
     this.svg.setAttribute('viewBox',`${vx.toFixed(1)} ${vy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
-    /* data-zoom은 기준 프레임 폭(cam.w)으로 판정 — 같은 장면은 기기와 무관하게 같은 줌 등급 */
-    const z=cw>360?'far':(cw>200?'mid':'close');
+    /* data-zoom은 기준 프레임 폭(cam.w)으로 판정하되, 가로로 아주 긴 띠 화면(aspect>=2: 폴드 가로·태블릿 1열)은
+       지도가 작게 그려지므로 far로 올려 보조 역명을 숨긴다 */
+    const z=(cw>360||asp>=2)?'far':(cw>200?'mid':'close');
     if(this.svg.dataset.zoom!==z) this.svg.dataset.zoom=z;
     /* 글자·역 점·글로우는 viewBox 폭 w 기준이되, 가로가 넓은 화면에서는 지도 대비 커지지 않게 기준 폭(cw)의 2.5배로 상한을 둔다.
        (데스크톱·좁은 화면은 w<=2.5*cw 그대로 → 기존 크기 유지, 폴드 가로·태블릿처럼 넓은 지도에서 글자·점이 서로 겹치지 않음) */
@@ -3263,10 +3264,8 @@ class ScrollyMap{
   placeBubbles(){
     const kids=this.bubHost.children; if(!kids.length) return;
     const r=this.stage.getBoundingClientRect(), ctm=this.svg.getScreenCTM(); if(!ctm||r.width<8) return;
-    const hudR=this.hud?this.hud.getBoundingClientRect():null;
+    const hudRects=this.hud?$$('.hudcard',this.hud).map(c=>c.getBoundingClientRect()):[];
     const ctlR=this.ctl?this.ctl.getBoundingClientRect():null;
-    const topLim=hudR?hudR.bottom-r.top:0;                    /* 상단 HUD 아래쪽 경계 */
-    const botLim=(ctlR?ctlR.top:r.bottom)-r.top;              /* 하단 자동 추적·전체 보기 버튼 위쪽 경계 */
     const pt=this.svg.createSVGPoint();
     for(let n=0;n<kids.length;n++){
       const el=kids[n];
@@ -3276,8 +3275,13 @@ class ScrollyMap{
       const sc=pt.matrixTransform(ctm);
       let x=sc.x-r.left+(+el.dataset.dx), y=sc.y-r.top+(+el.dataset.dy);
       x=clamp(x,r.width*.17,r.width*.83);
-      /* 말풍선의 y는 아래끝(화살표) — 상단 HUD 아래, 하단 버튼 위 안쪽으로 클램프해 가리지 않게 한다 */
-      const bh=el.offsetHeight||30;
+      const bw=el.offsetWidth||90, bh=el.offsetHeight||30;
+      const bx0=r.left+x-bw/2, bx1=r.left+x+bw/2;
+      /* 말풍선 좌우 범위와 실제로 겹치는 HUD 카드·하단 버튼만 피한다(가운데 빈틈은 통과) */
+      let topLim=0;
+      for(const cr of hudRects){ if(cr.right>bx0&&cr.left<bx1) topLim=Math.max(topLim,cr.bottom-r.top); }
+      const botLim=(ctlR&&ctlR.right>bx0&&ctlR.left<bx1)?ctlR.top-r.top:r.height;
+      /* 말풍선의 y는 아래끝(화살표) — 겹치는 HUD 카드 아래, 버튼 위 안쪽으로 클램프해 가리지 않게 한다 */
       const lo=topLim+8+bh, hi=botLim-10;
       y=(lo<=hi)?clamp(y,lo,hi):clamp(y,bh+4,r.height-10);
       const tf=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%)`;
