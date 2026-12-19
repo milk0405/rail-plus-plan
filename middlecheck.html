@@ -347,7 +347,7 @@ html.foldguard-on .foldguard{opacity:1;pointer-events:auto}
   .mapctl{right:8px;bottom:8px;gap:6px}
   .mapctl button{font-size:calc(12.5px * var(--tx));padding:7px 11px}
   .bub{font-size:calc(13px * var(--tx));padding:6px 9px}
-  .tbl{font-size:calc(14.5px * var(--tx))}
+  .tbl{font-size:calc(14.5px * var(--tx));min-width:calc(520px * var(--tx))} /* 좁은 화면에서는 6열 표를 뭉개지 않고 tblwrap 안에서 가로 스크롤 */
   .tbl th{font-size:calc(12px * var(--tx));padding:8px 6px;letter-spacing:.03em}
   .tbl td{padding:10px 6px}
   .tblwrap{padding:4px}
